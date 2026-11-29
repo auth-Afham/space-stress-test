@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources | Space Stress Test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/tabs.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main>
+    <h1>Resources</h1>
+    <p>Places to learn more. These are other people's websites.</p>
+    <div class="segmented switcher" role="tablist" aria-label="Resource type" data-switcher>
+      <button type="button" role="tab" data-pane="learn"><i data-icon="book"></i>Learn</button>
+      <button type="button" role="tab" data-pane="tools"><i data-icon="code"></i>Tools</button>
+      <button type="button" role="tab" data-pane="data"><i data-icon="file"></i>Data</button>
+    </div>
+    <ul class="stack" id="learn" role="tabpanel">
+      <li class="card"><h2><a href="https://docs.python.org/3/tutorial/">The Python Tutorial</a></h2><p>The language used in the challenges.</p></li>
+      <li class="card"><h2><a href="https://standards.nasa.gov/">NASA Technical Standards</a></h2><p>Standards that real space projects work to.</p></li>
+    </ul>
+    <ul class="stack" id="tools" role="tabpanel" hidden>
+      <li class="card"><h2><a href="https://pyodide.org/en/stable/">Pyodide</a></h2><p>Runs Python in the browser here.</p></li>
+      <li class="card"><h2><a href="https://threejs.org/docs/">three.js</a></h2><p>Draws the 3D views.</p></li>
+      <li class="card"><h2><a href="https://gmsh.info/">Gmsh</a></h2><p>Mesh generator planned for finite element analysis.</p></li>
+      <li class="card"><h2><a href="http://www.dhondt.de/">CalculiX</a></h2><p>Finite element solver planned for later.</p></li>
+    </ul>
+    <ul class="stack" id="data" role="tabpanel" hidden>
+      <li class="card"><h2><a href="https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-6061-T6-6061-T651.pdf">Aluminium 6061-T6 datasheet</a></h2><p>Typical values, marked "not for design".</p></li>
+      <li class="card"><h2><a href="https://quickparts.com/wp-content/uploads/2024/05/Aluminum-7075.pdf">Aluminium 7075-T6 datasheet</a></h2><p>Typical values, marked "not for design".</p></li>
+    </ul>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>

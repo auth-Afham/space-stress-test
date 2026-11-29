@@ -1,5 +1,6 @@
 import { codeKey, element, loadChallenges, read, solvedKey, write } from "/assets/catalog.js";
 import { DOCS } from "/assets/docs.js";
+import { icon } from "/assets/icons.js";
 import { enableArrowKeys, selectTab } from "/assets/tabs.js";
 
 const RUN_LIMIT_MS = 10000;
@@ -45,7 +46,11 @@ function drawPanels() {
   for (const pane of document.querySelectorAll(".pane")) {
     pane.hidden = pane.id !== (current === "single" ? panels.single : panels[pane.dataset.side]);
   }
-  $("#mode").textContent = current === "single" ? "Split view" : "Single view";
+  const toggle = $("#mode");
+  const label = current === "single" ? "Switch to split view" : "Switch to single view";
+  toggle.innerHTML = icon(current === "single" ? "split" : "single");
+  toggle.title = label;
+  toggle.setAttribute("aria-label", label);
 }
 
 function show(id) {
@@ -67,6 +72,7 @@ NARROW.addEventListener("change", drawPanels);
 function setBusy(value) {
   busy = value;
   runButton.disabled = value || !ready || !challenge;
+  runButton.hidden = value; // Stop takes Run's place while code is running
   stopButton.hidden = !value;
 }
 

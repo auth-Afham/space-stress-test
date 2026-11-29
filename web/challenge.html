@@ -21,27 +21,29 @@
   <site-header></site-header>
   <main>
     <div class="challenge-bar">
-      <a href="/challenges.html">← All challenges</a>
+      <a class="back" href="/challenges.html"><i data-icon="back"></i>Challenges</a>
       <h1 id="title">Loading challenge…</h1>
       <span id="verdict" class="badge" role="status" hidden></span>
       <span class="spacer"></span>
       <span id="status" class="muted" role="status">Loading Python…</span>
-      <button type="button" class="primary" id="run" disabled>Run</button>
-      <button type="button" id="stop" hidden>Stop</button>
-      <button type="button" id="reset" disabled>Reset</button>
-      <button type="button" id="mode">Single view</button>
+      <div class="toolbar" role="group" aria-label="Run controls">
+        <button type="button" class="primary" id="run" disabled><i data-icon="play"></i>Run</button>
+        <button type="button" class="primary" id="stop" hidden><i data-icon="stop"></i>Stop</button>
+        <button type="button" class="icon-button" id="reset" disabled aria-label="Reset to starter code" title="Reset to starter code"><i data-icon="reset"></i></button>
+        <button type="button" class="icon-button" id="mode"></button>
+      </div>
     </div>
 
     <div class="workspace" data-mode="split">
-      <div class="tabbar" data-side="left" role="tablist" aria-label="Inputs">
-        <button type="button" role="tab" data-pane="code-pane">Code</button>
-        <button type="button" role="tab" data-pane="sliders-pane">Sliders</button>
+      <div class="tabbar segmented" data-side="left" role="tablist" aria-label="Inputs">
+        <button type="button" role="tab" data-pane="code-pane" title="Code"><i data-icon="code"></i><span>Code</span></button>
+        <button type="button" role="tab" data-pane="sliders-pane" title="Sliders"><i data-icon="sliders"></i><span>Sliders</span></button>
       </div>
-      <div class="tabbar" data-side="right" role="tablist" aria-label="Outputs">
-        <button type="button" role="tab" data-pane="view-pane">3D view</button>
-        <button type="button" role="tab" data-pane="results-pane">Results</button>
-        <button type="button" role="tab" data-pane="docs-pane">Docs</button>
-        <button type="button" role="tab" data-pane="helper-pane">Helper</button>
+      <div class="tabbar segmented" data-side="right" role="tablist" aria-label="Outputs">
+        <button type="button" role="tab" data-pane="view-pane" title="3D view"><i data-icon="cube"></i><span>3D view</span></button>
+        <button type="button" role="tab" data-pane="results-pane" title="Results"><i data-icon="chart"></i><span>Results</span></button>
+        <button type="button" role="tab" data-pane="docs-pane" title="Docs"><i data-icon="file"></i><span>Docs</span></button>
+        <button type="button" role="tab" data-pane="helper-pane" title="Helper"><i data-icon="chat"></i><span>Helper</span></button>
       </div>
 
       <section class="pane card" id="code-pane" data-side="left" role="tabpanel" aria-label="Code">
@@ -74,9 +76,9 @@
       <section class="pane card" id="helper-pane" data-side="right" role="tabpanel" aria-label="Helper" hidden>
         <p class="muted">A rule-based helper, not AI. It reads your last result. Nothing is sent anywhere.</p>
         <div class="actions">
-          <button type="button" data-ask="why">Why this result?</button>
-          <button type="button" data-ask="hint">Give me a hint</button>
-          <button type="button" data-ask="limits">What is ignored?</button>
+          <button type="button" data-ask="why"><i data-icon="help"></i>Why this result?</button>
+          <button type="button" data-ask="hint"><i data-icon="bulb"></i>Give me a hint</button>
+          <button type="button" data-ask="limits"><i data-icon="info"></i>What is ignored?</button>
         </div>
         <div id="answer" aria-live="polite"></div>
       </section>

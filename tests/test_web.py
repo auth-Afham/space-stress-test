@@ -26,6 +26,26 @@ def test_local_links_and_assets_exist() -> None:
             assert client.get(target).status_code == 200, f"{file.name} links to {target}"
 
 
+def test_every_page_is_in_the_navigation() -> None:
+    """The shared header and footer menu must reach every page (single challenges sit under the list)."""
+    layout = (WEB / "assets" / "layout.js").read_text(encoding="utf-8")
+    linked = set(re.findall(r'href: "([^"]+)"', layout))
+    pages = {"/" if p.name == "index.html" else f"/{p.name}" for p in WEB.glob("*.html")}
+    assert linked == pages - {"/challenge.html"}
+
+
+def test_every_icon_used_is_defined() -> None:
+    icons = (WEB / "assets" / "icons.js").read_text(encoding="utf-8")
+    defined = set(re.findall(r"^  (\w+): '", icons, re.MULTILINE))
+    used = set()
+    for file in [*WEB.glob("*.html"), *(WEB / "assets").glob("*.js")]:
+        source = file.read_text(encoding="utf-8")
+        used |= set(re.findall(r'data-icon="(\w+)"', source))
+        used |= set(re.findall(r'\bicon\("(\w+)"\)', source))
+        used |= set(re.findall(r'\bicon: "(\w+)"', source))
+    assert used and used <= defined, used - defined
+
+
 def test_library_versions_match_across_files() -> None:
     """The status page and the pages that load libraries must name the same versions."""
     status = (WEB / "status.html").read_text(encoding="utf-8")

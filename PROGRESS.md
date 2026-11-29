@@ -35,3 +35,13 @@
 **Not tested:** a real television or its browser, TV remote control, other browsers, real phones, screen readers.
 
 **Not done:** public hosting; accounts, privacy notice and language switcher (R3).
+
+## 2026-11-29: third web release
+**Done**
+- Shared header and footer with dropdowns, icons, new challenge toolbar and switchers.
+- Automatic TV detection.
+- Four illustrative plans with comparison and estimator.
+- Device-only profile, share cards, resources, easter eggs, draft privacy notice and terms.
+- 97 unit tests pass. 2204 browser checks passed in headless Edge, including simulated TV browser names.
+
+**Not tested:** a real television, TV remote, other browsers, real phones, screen readers.

@@ -7,20 +7,37 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="module" src="/assets/layout.js"></script>
-  <script type="module" src="/assets/tabs.js"></script>
+  <script type="module" src="/assets/plans.js"></script>
   <script type="module" src="/assets/estimator.js"></script>
 </head>
 <body>
   <site-header></site-header>
   <main>
-    <h1>Pricing estimate</h1>
-    <p><strong>Estimates only.</strong> Nothing is sold, and nothing on this page is an offer or a quotation.</p>
-    <div class="switcher" role="tablist" aria-label="Pricing views" data-switcher>
-      <button type="button" role="tab" data-pane="estimator">Estimator</button>
-      <button type="button" role="tab" data-pane="plans">Plans</button>
+    <h1>Pricing</h1>
+    <p><strong>Illustrative only.</strong> Nothing is sold, no plan can be bought, and nothing here is an offer or a quotation.</p>
+    <div class="segmented switcher" id="views" role="tablist" aria-label="Pricing views">
+      <button type="button" role="tab" data-pane="plans"><i data-icon="tag"></i>Plans</button>
+      <button type="button" role="tab" data-pane="compare"><i data-icon="chart"></i>Compare</button>
+      <button type="button" role="tab" data-pane="estimator"><i data-icon="sliders"></i>Estimator</button>
     </div>
 
-    <section id="estimator" class="card" role="tabpanel" aria-label="Estimator">
+    <section id="plans" role="tabpanel" aria-label="Plans">
+      <div class="actions">
+        <div class="segmented" id="plan-tabs" role="tablist" aria-label="Plan"></div>
+        <div class="segmented" id="billing" role="group" aria-label="Billing period">
+          <button type="button" data-period="month" aria-pressed="true">Monthly</button>
+          <button type="button" data-period="year" aria-pressed="false">Yearly</button>
+        </div>
+      </div>
+      <div id="plan-panels" class="switcher"></div>
+    </section>
+
+    <section id="compare" class="card" role="tabpanel" aria-label="Compare plans" hidden>
+      <div class="scroll" id="comparison"></div>
+      <p class="muted">"Planned" features do not exist yet.</p>
+    </section>
+
+    <section id="estimator" class="card" role="tabpanel" aria-label="Estimator" hidden>
       <p>Work out what cloud computing time could cost. Every number is yours to change: the starting values are examples, not real prices or measured run times.</p>
       <form class="fields">
         <label for="runs">Analysis runs per month</label><input type="number" id="runs" min="0" step="1" value="20">
@@ -30,14 +47,6 @@
       </form>
       <p aria-live="polite"><strong id="estimate"></strong></p>
       <p class="muted">core-hours = runs × minutes ÷ 60 × cores. Cost = core-hours × price. Storage, data transfer, tax and idle time are left out.</p>
-    </section>
-
-    <section id="plans" role="tabpanel" aria-label="Plans" hidden>
-      <ul class="stack">
-        <li class="card"><h2>Learner</h2><p><span class="badge pass">Available, free</span></p><p>All browser challenges.</p></li>
-        <li class="card"><h2>Builder</h2><p><span class="badge">Idea, no price</span></p><p>Analysis of uploaded designs and saved reports.</p></li>
-        <li class="card"><h2>Classroom</h2><p><span class="badge">Idea, no price</span></p><p>Challenge sets and progress for a group.</p></li>
-      </ul>
     </section>
   </main>
   <site-footer></site-footer>

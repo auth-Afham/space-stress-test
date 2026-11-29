@@ -1,79 +1,104 @@
-// Shared header and footer, and the TV mode (larger text) setting.
-const MAIN_PAGES = [
-  ["/", "Home"],
-  ["/challenges.html", "Challenges"],
-  ["/products.html", "Products"],
-  ["/pricing.html", "Pricing"],
-  ["/roadmap.html", "Roadmap"],
-];
-const FOOTER_PAGES = [
-  ["/faq.html", "FAQ"],
-  ["/support.html", "Support"],
-  ["/status.html", "Status"],
-  ["/about.html", "About"],
-];
-const TV_KEY = "tv-mode";
+// Shared header and footer. Both render the same navigation, so their links always match.
+import "/assets/tv.js";
+import "/assets/eggs.js";
+import { drawIcons, icon } from "/assets/icons.js";
 
-function stored() {
-  try {
-    return localStorage.getItem(TV_KEY) === "on";
-  } catch {
-    return false;
-  }
+const NAV = [
+  { label: "Home", icon: "home", href: "/" },
+  { label: "Challenges", icon: "target", href: "/challenges.html" },
+  {
+    label: "Product",
+    icon: "box",
+    items: [
+      { label: "Products", icon: "box", href: "/products.html" },
+      { label: "Pricing", icon: "tag", href: "/pricing.html" },
+      { label: "Roadmap", icon: "map", href: "/roadmap.html" },
+    ],
+  },
+  {
+    label: "Help",
+    icon: "help",
+    items: [
+      { label: "Resources", icon: "book", href: "/resources.html" },
+      { label: "FAQ", icon: "help", href: "/faq.html" },
+      { label: "Support", icon: "chat", href: "/support.html" },
+      { label: "Status", icon: "pulse", href: "/status.html" },
+    ],
+  },
+  {
+    label: "About",
+    icon: "info",
+    items: [
+      { label: "About", icon: "info", href: "/about.html" },
+      { label: "Privacy", icon: "shield", href: "/privacy.html" },
+      { label: "Terms", icon: "file", href: "/terms.html" },
+    ],
+  },
+  { label: "Profile", icon: "user", href: "/profile.html" },
+];
+
+const path = location.pathname === "/index.html" ? "/" : location.pathname;
+// The single challenge page belongs to the Challenges section.
+const here = path === "/challenge.html" ? "/challenges.html" : path;
+
+function link({ label, icon: name, href }) {
+  const current = href === here ? ' aria-current="page"' : "";
+  return `<a href="${href}"${current}>${icon(name)}<span>${label}</span></a>`;
 }
 
-function setTv(on) {
-  document.documentElement.toggleAttribute("data-tv", on);
-  try {
-    localStorage.setItem(TV_KEY, on ? "on" : "off");
-  } catch {
-    // The setting then lasts for this page only.
-  }
+function entry(item) {
+  if (!item.items) return `<li>${link(item)}</li>`;
+  const current = item.items.some((child) => child.href === here) ? ' class="current"' : "";
+  return `<li><details class="menu"><summary${current}>${icon(item.icon)}<span>${item.label}</span>${icon("down")}</summary>
+    <ul>${item.items.map((child) => `<li>${link(child)}</li>`).join("")}</ul></details></li>`;
 }
 
-// Adding ?tv=1 to any address turns TV mode on, so it can be bookmarked on a television.
-const asked = new URLSearchParams(location.search).get("tv");
-if (asked !== null) setTv(asked !== "0");
-else document.documentElement.toggleAttribute("data-tv", stored());
-
-function links(pages) {
-  const here = location.pathname === "/index.html" ? "/" : location.pathname;
-  // The single challenge page belongs to the Challenges section.
-  const section = here === "/challenge.html" ? "/challenges.html" : here;
-  return pages
-    .map(
-      ([href, label]) =>
-        `<a href="${href}"${href === section ? ' aria-current="page"' : ""}>${label}</a>`,
-    )
-    .join("");
+function siteBar(tag, label) {
+  return `<${tag} class="bar">
+    <a class="brand" href="/">${icon("rocket")}<span>Space Stress Test</span></a>
+    <nav aria-label="${label}"><ul>${NAV.map(entry).join("")}</ul></nav>
+    <span class="demo muted">Demo only. Not for real design.</span>
+  </${tag}>`;
 }
 
 class SiteHeader extends HTMLElement {
   connectedCallback() {
-    this.innerHTML = `<header class="bar">
-      <a class="brand" href="/">Space Stress Test</a>
-      <nav aria-label="Main">${links(MAIN_PAGES)}</nav>
-      <button type="button" class="tv-toggle">TV mode</button>
-    </header>`;
-    const toggle = this.querySelector(".tv-toggle");
-    const sync = () =>
-      toggle.setAttribute("aria-pressed", String(document.documentElement.hasAttribute("data-tv")));
-    toggle.addEventListener("click", () => {
-      setTv(!document.documentElement.hasAttribute("data-tv"));
-      sync();
-    });
-    sync();
+    this.innerHTML = siteBar("header", "Main");
   }
 }
 
 class SiteFooter extends HTMLElement {
   connectedCallback() {
-    this.innerHTML = `<footer>
-      <nav aria-label="More">${links(FOOTER_PAGES)}</nav>
-      <span>A demonstration project. Nothing is sold, and results are not fit for real design decisions.</span>
-    </footer>`;
+    this.innerHTML = siteBar("footer", "Footer");
   }
 }
 
 customElements.define("site-header", SiteHeader);
 customElements.define("site-footer", SiteFooter);
+drawIcons();
+
+/* Dropdowns: one open at a time; close on outside click or Escape; stay on screen. */
+const openMenus = () => document.querySelectorAll("details.menu[open]");
+
+document.addEventListener(
+  "toggle",
+  (event) => {
+    const menu = event.target;
+    if (!menu.matches?.("details.menu") || !menu.open) return;
+    for (const other of openMenus()) if (other !== menu) other.open = false;
+    const list = menu.querySelector("ul");
+    list.classList.remove("end");
+    list.classList.toggle("end", list.getBoundingClientRect().right > document.documentElement.clientWidth);
+  },
+  true,
+);
+document.addEventListener("click", (event) => {
+  for (const menu of openMenus()) if (!menu.contains(event.target)) menu.open = false;
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  for (const menu of openMenus()) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});

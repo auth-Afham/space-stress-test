@@ -30,3 +30,12 @@
 - The helper is rule-based, not a language model.
 - Status page: real reachability checks, plus a cloud HPC panel labelled as simulated.
 - Pricing: an estimator using the visitor's own numbers. Starting values are examples. No plan has a price.
+
+## 2026-11-29: third web release
+- Header and footer are one component with the same links, grouped into dropdowns.
+- TV layout is detected from the browser name, or no pointer on a screen at least 960 px wide. There is no standard TV signal, so `?tv=1` and `?tv=0` override it for the current tab. This replaces the TV mode button.
+- A computer connected to a TV cannot be detected; it gets the large-screen text scaling.
+- Profile is device-only with no account, so no personal data is collected by it.
+- Plan prices are invented, labelled illustrative, and nothing can be bought.
+- Privacy notice and terms are unreviewed drafts, in English only, and claim no PDPA compliance.
+- Not built: accounts, bot management, language switcher, reviews (none exist) and careers (no vacancies).

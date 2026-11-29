@@ -1,20 +1,24 @@
 import { element, loadChallenges, read, solvedKey } from "/assets/catalog.js";
+import { icon } from "/assets/icons.js";
 import { enableArrowKeys, selectTab } from "/assets/tabs.js";
 
 const topics = document.querySelector("#topics");
 const list = document.querySelector("#list");
 const SOLVED = { passed: "✔ Solved", bonus: "★ Solved with bonus" };
 
+
 function card(challenge) {
   const item = element("li", "", "card");
-  const heading = element("h2");
-  const link = element("a", challenge.title);
+  const link = element("a", "", "card-link");
   link.href = `/challenge.html?id=${encodeURIComponent(challenge.id)}`;
-  heading.append(link);
-  const done = SOLVED[read(solvedKey(challenge.id))];
+  link.innerHTML = icon(challenge.kind === "rover" ? "rover" : "cube"); // fixed markup, no data
+  const body = element("div");
   const details = element("p", `${challenge.topic} · ${challenge.level} `, "muted");
+  const done = SOLVED[read(solvedKey(challenge.id))];
   if (done) details.append(element("span", done, "badge pass"));
-  item.append(heading, element("p", challenge.summary), details);
+  body.append(element("h2", challenge.title), element("p", challenge.summary), details);
+  link.append(body);
+  item.append(link);
   return item;
 }
 

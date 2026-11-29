@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile | Space Stress Test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/profile.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main>
+    <h1>Your profile</h1>
+    <p class="muted">A guest profile with no account. Everything here is stored in this browser only.</p>
+    <div class="segmented switcher" id="views" role="tablist" aria-label="Profile views">
+      <button type="button" role="tab" data-pane="progress"><i data-icon="chart"></i>Progress</button>
+      <button type="button" role="tab" data-pane="saved"><i data-icon="code"></i>My code</button>
+      <button type="button" role="tab" data-pane="share"><i data-icon="star"></i>Share card</button>
+      <button type="button" role="tab" data-pane="data"><i data-icon="shield"></i>My data</button>
+    </div>
+
+    <section id="progress" role="tabpanel" aria-label="Progress">
+      <p id="summary" aria-live="polite">Loading…</p>
+      <ul class="stack" id="progress-list"></ul>
+    </section>
+
+    <section id="saved" role="tabpanel" aria-label="My code" hidden>
+      <ul class="stack" id="saved-list"></ul>
+    </section>
+
+    <section id="share" role="tabpanel" aria-label="Share card" hidden>
+      <div class="actions">
+        <label>Challenge <select id="share-challenge"></select></label>
+        <button type="button" class="primary" id="download"><i data-icon="download"></i>Download picture</button>
+      </div>
+      <p class="muted">Made on your device. Post it wherever you like; the result on it is self-reported.</p>
+      <canvas class="share" id="card" width="1200" height="630" role="img" aria-label="Share card preview"></canvas>
+    </section>
+
+    <section id="data" class="card" role="tabpanel" aria-label="My data" hidden>
+      <p>Your saved code, solved challenges and view setting are kept in this browser's storage. See the <a href="/privacy.html">privacy notice</a>.</p>
+      <div class="actions">
+        <button type="button" id="export"><i data-icon="download"></i>Download my data</button>
+        <button type="button" id="erase"><i data-icon="trash"></i>Delete my data</button>
+      </div>
+      <p id="data-status" role="status"></p>
+    </section>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>
