@@ -22,6 +22,7 @@ BROWSER_FILES = {
     "solvers/beam.py",
     "solvers/challenge.py",
     "solvers/rover.py",
+    "solvers/space.py",
     "materials/materials.yaml",
     "challenges/challenges.json",
 }

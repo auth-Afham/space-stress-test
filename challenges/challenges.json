@@ -1,5 +1,272 @@
 [
   {
+    "id": "ruler-bend",
+    "title": "Stop the diving board sagging",
+    "topic": "Structures",
+    "level": "Beginner",
+    "kind": "beam",
+    "module": "beam",
+    "model": "Beam",
+    "summary": "A thin board sags too far under a small push.",
+    "simple": "Push on the end of a ruler and it bends. A thicker ruler bends much less. Find a thickness that works.",
+    "goal": "A 300 mm board is pushed with 5 N at its end. Keep the sag to 5 mm or less. Bonus: 55 g or less.",
+    "fixed": {
+      "length_mm": 300,
+      "tip_force_N": 5,
+      "safety_factor": 1.25
+    },
+    "rules": {
+      "min_margin": 0,
+      "max_deflection_mm": 5,
+      "max_height_to_width": 3
+    },
+    "bonus": {
+      "metric": "mass_g",
+      "max": 55
+    },
+    "controls": [
+      {
+        "param": "width_mm",
+        "label": "Width",
+        "min": 5,
+        "max": 25,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "param": "height_mm",
+        "label": "Thickness",
+        "min": 2,
+        "max": 10,
+        "step": 0.5,
+        "unit": "mm"
+      }
+    ],
+    "starter": {
+      "material": "aluminium_6061_t6",
+      "length_mm": 300,
+      "width_mm": 20,
+      "height_mm": 3,
+      "tip_force_N": 5
+    }
+  },
+  {
+    "id": "park-satellite",
+    "title": "Park a satellite over one spot",
+    "topic": "Satellites",
+    "level": "Beginner",
+    "kind": "orbit",
+    "module": "space",
+    "model": "Orbit",
+    "summary": "Find the height where a satellite circles once per turn of the Earth.",
+    "simple": "The higher a satellite is, the longer one lap takes. Find the height where one lap takes as long as one spin of the Earth, so it seems to hang still in the sky.",
+    "goal": "Choose an altitude whose lap takes 1436.07 minutes, within 5 minutes. Bonus: within 1 minute.",
+    "fixed": {},
+    "rules": [
+      {
+        "metric": "period_min",
+        "target": 1436.07,
+        "tolerance": 5,
+        "label": "One lap takes 1436.07 minutes, within 5",
+        "hint": "A higher orbit takes longer. Change the altitude in big steps first, then small ones."
+      }
+    ],
+    "bonus": {
+      "metric": "period_min",
+      "target": 1436.07,
+      "tolerance": 1
+    },
+    "metrics": [
+      {
+        "metric": "period_min",
+        "label": "Time for one lap",
+        "unit": "min",
+        "digits": 2
+      },
+      {
+        "metric": "speed_km_per_s",
+        "label": "Speed",
+        "unit": "km/s",
+        "digits": 2
+      },
+      {
+        "metric": "altitude_km",
+        "label": "Altitude",
+        "unit": "km",
+        "digits": 0
+      }
+    ],
+    "controls": [
+      {
+        "param": "altitude_km",
+        "label": "Altitude",
+        "min": 200,
+        "max": 40000,
+        "step": 50,
+        "unit": "km"
+      }
+    ],
+    "starter": {
+      "altitude_km": 400
+    },
+    "docs": {
+      "formulas": "a = 6378.137 + altitude   (km)\nlap time = 2 pi sqrt(a^3 / 398600.4418)   (seconds)\nspeed = sqrt(398600.4418 / a)   (km/s)",
+      "limits": "A perfect circle around a perfectly round Earth. A real geostationary satellite must also orbit above the equator and correct small pushes from the Moon, the Sun and the Earth's shape.",
+      "view": "Earth and orbit drawn to scale. The satellite's speed on screen is not to scale.",
+      "code": "Define a variable named orbit."
+    }
+  },
+  {
+    "id": "solar-power",
+    "title": "Keep the lights on",
+    "topic": "Satellites",
+    "level": "Beginner",
+    "kind": "power",
+    "module": "space",
+    "model": "SolarArray",
+    "summary": "Size the solar panels for a small satellite.",
+    "simple": "Solar panels turn sunlight into electricity. The satellite spends part of each lap in the Earth's shadow, so the panels must make enough extra while in the light.",
+    "goal": "Supply a 20 W load on average with 0.2 square metres of panel or less. Bonus: 0.09 square metres or less.",
+    "fixed": {
+      "load_W": 20,
+      "efficiency": 0.28,
+      "sunlight_fraction": 0.6
+    },
+    "rules": [
+      {
+        "metric": "spare_power_W",
+        "min": 0,
+        "label": "Average power covers the load",
+        "hint": "Power grows in direct proportion to panel area."
+      },
+      {
+        "metric": "area_m2",
+        "max": 0.2,
+        "label": "Panel area is 0.2 square metres or less",
+        "hint": "Use a smaller panel."
+      }
+    ],
+    "bonus": {
+      "metric": "area_m2",
+      "max": 0.09
+    },
+    "metrics": [
+      {
+        "metric": "average_power_W",
+        "label": "Average power made",
+        "unit": "W",
+        "digits": 1
+      },
+      {
+        "metric": "load_W",
+        "label": "Power needed",
+        "unit": "W",
+        "digits": 0
+      },
+      {
+        "metric": "spare_power_W",
+        "label": "Spare power",
+        "unit": "W",
+        "digits": 1
+      }
+    ],
+    "controls": [
+      {
+        "param": "area_m2",
+        "label": "Panel area",
+        "min": 0.01,
+        "max": 0.25,
+        "step": 0.005,
+        "unit": "m²"
+      }
+    ],
+    "starter": {
+      "area_m2": 0.05,
+      "load_W": 20,
+      "efficiency": 0.28,
+      "sunlight_fraction": 0.6
+    },
+    "docs": {
+      "formulas": "average power = 1361 x area x efficiency x sunlight fraction   (W)",
+      "limits": "Panels always face the Sun when lit. Battery losses, heat, ageing, wiring and the extra power needed to recharge are ignored. Load, efficiency and sunlight fraction are puzzle values.",
+      "view": "A satellite with panels drawn in proportion to their area. The body is illustrative.",
+      "code": "Define a variable named power."
+    }
+  },
+  {
+    "id": "sharper-than-hubble",
+    "title": "See sharper than Hubble",
+    "topic": "Telescopes",
+    "level": "Beginner",
+    "kind": "telescope",
+    "module": "space",
+    "model": "Telescope",
+    "summary": "Size a mirror that beats Hubble in visible light.",
+    "simple": "A bigger telescope mirror can tell apart things that are closer together. Make yours big enough to see more detail than Hubble does.",
+    "goal": "In green light (500 nm), resolve 0.04 arcseconds with a mirror of 8 m or less. Bonus: 3.5 m or less.",
+    "fixed": {
+      "wavelength_nm": 500
+    },
+    "rules": [
+      {
+        "metric": "resolution_arcsec",
+        "max": 0.04,
+        "label": "Finest detail is 0.04 arcseconds or smaller",
+        "hint": "A wider mirror sees finer detail: double the width, half the blur."
+      },
+      {
+        "metric": "mirror_m",
+        "max": 8,
+        "label": "Mirror is 8 m wide or less",
+        "hint": "Use a smaller mirror."
+      }
+    ],
+    "bonus": {
+      "metric": "mirror_m",
+      "max": 3.5
+    },
+    "metrics": [
+      {
+        "metric": "resolution_arcsec",
+        "label": "Finest detail",
+        "unit": "arcsec",
+        "digits": 4
+      },
+      {
+        "metric": "light_vs_hubble",
+        "label": "Light collected, compared with Hubble's 2.4 m",
+        "unit": "times",
+        "digits": 1
+      },
+      {
+        "metric": "wavelength_nm",
+        "label": "Wavelength",
+        "unit": "nm",
+        "digits": 0
+      }
+    ],
+    "controls": [
+      {
+        "param": "mirror_m",
+        "label": "Mirror width",
+        "min": 1,
+        "max": 10,
+        "step": 0.1,
+        "unit": "m"
+      }
+    ],
+    "starter": {
+      "mirror_m": 2.4,
+      "wavelength_nm": 500
+    },
+    "docs": {
+      "formulas": "finest detail = 1.22 x wavelength / mirror width   (radians; x 206265 for arcseconds)",
+      "limits": "An ideal round mirror limited only by diffraction. Real mirrors have central obstructions, segments, pointing jitter and detector limits. Light collected ignores obstructions.",
+      "view": "Your mirror (gold) beside outlines of Hubble's 2.4 m (blue) and Webb's 6.5 m (green) mirrors, to scale.",
+      "code": "Define a variable named telescope."
+    }
+  },
+  {
     "id": "bracket-stiffness",
     "title": "Stiffen the bracket",
     "topic": "Structures",
@@ -7,14 +274,48 @@
     "kind": "beam",
     "summary": "The bracket is strong enough but vibrates too low.",
     "goal": "A 200 mm cantilever holds 50 N at its tip. Reach 100 Hz with a margin of 0 or higher. Bonus: 25 g or less.",
-    "fixed": { "length_mm": 200, "tip_force_N": 50, "safety_factor": 1.25 },
-    "rules": { "min_margin": 0, "min_frequency_Hz": 100, "max_height_to_width": 3 },
-    "bonus": { "metric": "mass_g", "max": 25 },
+    "fixed": {
+      "length_mm": 200,
+      "tip_force_N": 50,
+      "safety_factor": 1.25
+    },
+    "rules": {
+      "min_margin": 0,
+      "min_frequency_Hz": 100,
+      "max_height_to_width": 3
+    },
+    "bonus": {
+      "metric": "mass_g",
+      "max": 25
+    },
     "controls": [
-      { "param": "width_mm", "label": "Width", "min": 2, "max": 20, "step": 0.5, "unit": "mm" },
-      { "param": "height_mm", "label": "Height", "min": 2, "max": 20, "step": 0.5, "unit": "mm" }
+      {
+        "param": "width_mm",
+        "label": "Width",
+        "min": 2,
+        "max": 20,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "param": "height_mm",
+        "label": "Height",
+        "min": 2,
+        "max": 20,
+        "step": 0.5,
+        "unit": "mm"
+      }
     ],
-    "starter": { "material": "aluminium_6061_t6", "length_mm": 200, "width_mm": 20, "height_mm": 4, "tip_force_N": 50 }
+    "starter": {
+      "material": "aluminium_6061_t6",
+      "length_mm": 200,
+      "width_mm": 20,
+      "height_mm": 4,
+      "tip_force_N": 50
+    },
+    "simple": "A ruler held at one end wobbles. Make this bar wobble faster by making it thicker.",
+    "module": "beam",
+    "model": "Beam"
   },
   {
     "id": "bracket-strength",
@@ -24,14 +325,48 @@
     "kind": "beam",
     "summary": "A short bracket yields under a heavy tip force.",
     "goal": "A 100 mm cantilever holds 200 N. Get a margin of 0 or higher at 25 g or less. Bonus: 10 g or less.",
-    "fixed": { "length_mm": 100, "tip_force_N": 200, "safety_factor": 1.25 },
-    "rules": { "min_margin": 0, "max_mass_g": 25, "max_height_to_width": 3 },
-    "bonus": { "metric": "mass_g", "max": 10 },
+    "fixed": {
+      "length_mm": 100,
+      "tip_force_N": 200,
+      "safety_factor": 1.25
+    },
+    "rules": {
+      "min_margin": 0,
+      "max_mass_g": 25,
+      "max_height_to_width": 3
+    },
+    "bonus": {
+      "metric": "mass_g",
+      "max": 10
+    },
     "controls": [
-      { "param": "width_mm", "label": "Width", "min": 2, "max": 10, "step": 0.5, "unit": "mm" },
-      { "param": "height_mm", "label": "Height", "min": 2, "max": 10, "step": 0.5, "unit": "mm" }
+      {
+        "param": "width_mm",
+        "label": "Width",
+        "min": 2,
+        "max": 10,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "param": "height_mm",
+        "label": "Height",
+        "min": 2,
+        "max": 10,
+        "step": 0.5,
+        "unit": "mm"
+      }
     ],
-    "starter": { "material": "aluminium_6061_t6", "length_mm": 100, "width_mm": 10, "height_mm": 6, "tip_force_N": 200 }
+    "starter": {
+      "material": "aluminium_6061_t6",
+      "length_mm": 100,
+      "width_mm": 10,
+      "height_mm": 6,
+      "tip_force_N": 200
+    },
+    "simple": "A short bar holds a heavy weight. Make it thick enough not to bend out of shape, but not heavy.",
+    "module": "beam",
+    "model": "Beam"
   },
   {
     "id": "bracket-lightweight",
@@ -41,14 +376,49 @@
     "kind": "beam",
     "summary": "Raise the frequency while cutting mass.",
     "goal": "A 150 mm cantilever holds 30 N. Reach 250 Hz at 20 g or less with a margin of 0 or higher. Bonus: 19.5 g or less.",
-    "fixed": { "length_mm": 150, "tip_force_N": 30, "safety_factor": 1.25 },
-    "rules": { "min_margin": 0, "min_frequency_Hz": 250, "max_mass_g": 20, "max_height_to_width": 3 },
-    "bonus": { "metric": "mass_g", "max": 19.5 },
+    "fixed": {
+      "length_mm": 150,
+      "tip_force_N": 30,
+      "safety_factor": 1.25
+    },
+    "rules": {
+      "min_margin": 0,
+      "min_frequency_Hz": 250,
+      "max_mass_g": 20,
+      "max_height_to_width": 3
+    },
+    "bonus": {
+      "metric": "mass_g",
+      "max": 19.5
+    },
     "controls": [
-      { "param": "width_mm", "label": "Width", "min": 2, "max": 15, "step": 0.1, "unit": "mm" },
-      { "param": "height_mm", "label": "Height", "min": 2, "max": 15, "step": 0.1, "unit": "mm" }
+      {
+        "param": "width_mm",
+        "label": "Width",
+        "min": 2,
+        "max": 15,
+        "step": 0.1,
+        "unit": "mm"
+      },
+      {
+        "param": "height_mm",
+        "label": "Height",
+        "min": 2,
+        "max": 15,
+        "step": 0.1,
+        "unit": "mm"
+      }
     ],
-    "starter": { "material": "aluminium_6061_t6", "length_mm": 150, "width_mm": 15, "height_mm": 4, "tip_force_N": 30 }
+    "starter": {
+      "material": "aluminium_6061_t6",
+      "length_mm": 150,
+      "width_mm": 15,
+      "height_mm": 4,
+      "tip_force_N": 30
+    },
+    "simple": "Make a bar that wobbles quickly and weighs very little. Its shape matters as much as its size.",
+    "module": "beam",
+    "model": "Beam"
   },
   {
     "id": "rover-slope",
@@ -58,13 +428,218 @@
     "kind": "rover",
     "summary": "A rover must cross a slope sideways without tipping over.",
     "goal": "Stay upright on a 30° side slope with safety factor 1.5, at least 200 mm ground clearance and a track of 800 mm or less. Bonus: track of 700 mm or less.",
-    "fixed": { "cg_above_floor_mm": 200, "slope_deg": 30, "safety_factor": 1.5 },
-    "rules": { "min_margin": 0, "min_clearance_mm": 200, "max_track_mm": 800 },
-    "bonus": { "metric": "track_width_mm", "max": 700 },
+    "fixed": {
+      "cg_above_floor_mm": 200,
+      "slope_deg": 30,
+      "safety_factor": 1.5
+    },
+    "rules": {
+      "min_margin": 0,
+      "min_clearance_mm": 200,
+      "max_track_mm": 800
+    },
+    "bonus": {
+      "metric": "track_width_mm",
+      "max": 700
+    },
     "controls": [
-      { "param": "track_width_mm", "label": "Track width", "min": 300, "max": 900, "step": 5, "unit": "mm" },
-      { "param": "ground_clearance_mm", "label": "Clearance", "min": 100, "max": 400, "step": 5, "unit": "mm" }
+      {
+        "param": "track_width_mm",
+        "label": "Track width",
+        "min": 300,
+        "max": 900,
+        "step": 5,
+        "unit": "mm"
+      },
+      {
+        "param": "ground_clearance_mm",
+        "label": "Clearance",
+        "min": 100,
+        "max": 400,
+        "step": 5,
+        "unit": "mm"
+      }
     ],
-    "starter": { "track_width_mm": 500, "ground_clearance_mm": 250, "cg_above_floor_mm": 200, "slope_deg": 30, "safety_factor": 1.5 }
+    "starter": {
+      "track_width_mm": 500,
+      "ground_clearance_mm": 250,
+      "cg_above_floor_mm": 200,
+      "slope_deg": 30,
+      "safety_factor": 1.5
+    },
+    "simple": "A tall, narrow car tips over on a hill. Make your rover wide and low enough to stay on its wheels.",
+    "module": "rover",
+    "model": "Rover"
+  },
+  {
+    "id": "webb-infrared",
+    "title": "See like Webb in infrared",
+    "topic": "Telescopes",
+    "level": "Starter",
+    "kind": "telescope",
+    "module": "space",
+    "model": "Telescope",
+    "summary": "Infrared light needs a far bigger mirror for the same detail.",
+    "simple": "Infrared light has longer waves than the light your eyes see. Longer waves blur more, so the mirror must be wider.",
+    "goal": "At 2000 nm, resolve 0.1 arcseconds with a mirror of 6.5 m or less. Bonus: 5.2 m or less.",
+    "fixed": {
+      "wavelength_nm": 2000
+    },
+    "rules": [
+      {
+        "metric": "resolution_arcsec",
+        "max": 0.1,
+        "label": "Finest detail is 0.1 arcseconds or smaller",
+        "hint": "A wider mirror sees finer detail: double the width, half the blur."
+      },
+      {
+        "metric": "mirror_m",
+        "max": 6.5,
+        "label": "Mirror is 6.5 m wide or less",
+        "hint": "Use a smaller mirror."
+      }
+    ],
+    "bonus": {
+      "metric": "mirror_m",
+      "max": 5.2
+    },
+    "metrics": [
+      {
+        "metric": "resolution_arcsec",
+        "label": "Finest detail",
+        "unit": "arcsec",
+        "digits": 4
+      },
+      {
+        "metric": "light_vs_hubble",
+        "label": "Light collected, compared with Hubble's 2.4 m",
+        "unit": "times",
+        "digits": 1
+      },
+      {
+        "metric": "wavelength_nm",
+        "label": "Wavelength",
+        "unit": "nm",
+        "digits": 0
+      }
+    ],
+    "controls": [
+      {
+        "param": "mirror_m",
+        "label": "Mirror width",
+        "min": 1,
+        "max": 10,
+        "step": 0.1,
+        "unit": "m"
+      }
+    ],
+    "starter": {
+      "mirror_m": 2.4,
+      "wavelength_nm": 2000
+    },
+    "docs": {
+      "formulas": "finest detail = 1.22 x wavelength / mirror width   (radians; x 206265 for arcseconds)",
+      "limits": "An ideal round mirror limited only by diffraction. Real mirrors have central obstructions, segments, pointing jitter and detector limits. Light collected ignores obstructions.",
+      "view": "Your mirror (gold) beside outlines of Hubble's 2.4 m (blue) and Webb's 6.5 m (green) mirrors, to scale.",
+      "code": "Define a variable named telescope."
+    }
+  },
+  {
+    "id": "voyager-call",
+    "title": "Phone home from Voyager's distance",
+    "topic": "Deep space",
+    "level": "Intermediate",
+    "kind": "link",
+    "module": "space",
+    "model": "RadioLink",
+    "summary": "Get data home from 173 times the Earth-Sun distance.",
+    "simple": "A faraway probe whispers to a huge dish on Earth. A wider antenna aims the whisper better, and more power makes it louder.",
+    "goal": "From 173 AU, send at least 400 bits per second using 30 W or less and a dish of 4 m or less. Bonus: 15 W or less.",
+    "fixed": {
+      "distance_au": 173,
+      "frequency_GHz": 8.4,
+      "ground_dish_m": 70,
+      "dish_efficiency": 0.6,
+      "noise_temperature_K": 25,
+      "required_ebn0": 2
+    },
+    "rules": [
+      {
+        "metric": "data_rate_bit_per_s",
+        "min": 400,
+        "label": "Data rate is 400 bit/s or more",
+        "hint": "Rate grows with power, and with the square of the dish width."
+      },
+      {
+        "metric": "power_W",
+        "max": 30,
+        "label": "Transmitter power is 30 W or less",
+        "hint": "Save power with a wider dish."
+      },
+      {
+        "metric": "dish_m",
+        "max": 4,
+        "label": "Spacecraft dish is 4 m or less",
+        "hint": "Use a smaller dish."
+      }
+    ],
+    "bonus": {
+      "metric": "power_W",
+      "max": 15
+    },
+    "metrics": [
+      {
+        "metric": "data_rate_bit_per_s",
+        "label": "Data rate",
+        "unit": "bit/s",
+        "digits": 0
+      },
+      {
+        "metric": "one_way_hours",
+        "label": "One-way signal time",
+        "unit": "hours",
+        "digits": 1
+      },
+      {
+        "metric": "distance_au",
+        "label": "Distance",
+        "unit": "AU",
+        "digits": 0
+      }
+    ],
+    "controls": [
+      {
+        "param": "dish_m",
+        "label": "Dish width",
+        "min": 1,
+        "max": 5,
+        "step": 0.1,
+        "unit": "m"
+      },
+      {
+        "param": "power_W",
+        "label": "Power",
+        "min": 5,
+        "max": 40,
+        "step": 1,
+        "unit": "W"
+      }
+    ],
+    "starter": {
+      "dish_m": 2,
+      "power_W": 23,
+      "distance_au": 173,
+      "frequency_GHz": 8.4,
+      "ground_dish_m": 70,
+      "dish_efficiency": 0.6,
+      "noise_temperature_K": 25,
+      "required_ebn0": 2
+    },
+    "docs": {
+      "formulas": "dish gain G = efficiency x (pi x D / wavelength)^2\nreceived power = P x G_probe x G_ground x (wavelength / (4 pi distance))^2\ndata rate = received power / (k x noise temperature x Eb/N0)",
+      "limits": "Inspired by Voyager 1, which has a 3.7 m dish, transmits near 8.4 GHz at 160 bit/s and was about 173 AU away in November 2026. Power, noise, efficiency and the ground dish are puzzle values. Perfect pointing and no atmospheric or coding losses, so real rates are lower.",
+      "view": "Probe dish and ground dish in proportion to each other. The distance between them is not to scale.",
+      "code": "Define a variable named link."
+    }
   }
 ]

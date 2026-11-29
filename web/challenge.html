@@ -69,6 +69,7 @@
 
       <section class="pane card" id="results-pane" data-side="right" role="tabpanel" aria-label="Results" hidden>
         <p id="goal"></p>
+        <p id="simple" class="simple" hidden></p>
         <div id="results" aria-live="polite"><p class="muted">Run your code to see results.</p></div>
         <div class="actions">
           <button type="button" id="pin" disabled><i data-icon="pin"></i>Pin as design A</button>
@@ -84,6 +85,7 @@
       <section class="pane card" id="helper-pane" data-side="right" role="tabpanel" aria-label="Helper" hidden>
         <p class="muted">A rule-based helper, not AI. It reads your last result. Nothing is sent anywhere.</p>
         <div class="actions">
+          <button type="button" data-ask="simple"><i data-icon="book"></i>Explain it simply</button>
           <button type="button" data-ask="why"><i data-icon="help"></i>Why this result?</button>
           <button type="button" data-ask="hint"><i data-icon="bulb"></i>Give me a hint</button>
           <button type="button" data-ask="limits"><i data-icon="info"></i>What is ignored?</button>

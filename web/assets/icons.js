@@ -35,6 +35,11 @@ const PATHS = {
   pin: '<path d="M9 4h6l-1 6 3 4H7l3-4-1-6ZM12 14v6"/>',
   image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m5 18 5-5 3 3 3-4 5 6"/>',
   server: '<rect x="4" y="4" width="16" height="7" rx="1.500"/><rect x="4" y="13" width="16" height="7" rx="1.500"/><path d="M8 7.500h.010M8 16.500h.010"/>',
+  grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  logout: '<path d="M14 4H5v16h9M10 12h10m-3.500-4 4 4-4 4"/>',
+  satellite: '<path d="m9 9 6 6M7 3l4 4-4 4-4-4 4-4Zm10 10 4 4-4 4-4-4 4-4ZM12 12l4-4M5 15a4 4 0 0 0 4 4"/>',
+  telescope: '<path d="m3 12 13-6 3 6-13 5-3-5Zm8 3-3 6m3-6 4 6"/>',
   rover: '<path d="M5 14V9h10l4 5H5Z"/><circle cx="8" cy="17" r="2.500"/><circle cx="16" cy="17" r="2.500"/><path d="M8 9V5h3"/>',
 };
 

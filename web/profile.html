@@ -11,19 +11,47 @@
 </head>
 <body>
   <site-header></site-header>
-  <main>
-    <h1><i data-icon="user"></i>Your profile</h1>
-    <p class="muted">A guest profile with no account. Everything here is stored in this browser only.</p>
+  <main hidden>
+    <div class="profile-head card">
+      <span id="avatar"></span>
+      <div>
+        <h1 id="name"></h1>
+        <p id="bio" class="muted"></p>
+        <p><span class="badge" id="plan-badge"></span> <span class="muted" id="since"></span></p>
+      </div>
+      <button type="button" id="signout"><i data-icon="logout"></i>Sign out</button>
+    </div>
+    <p class="muted">Demo account. Everything here is stored in this browser only.</p>
     <div class="segmented switcher" id="views" role="tablist" aria-label="Profile views">
       <button type="button" role="tab" data-pane="progress"><i data-icon="chart"></i>Progress</button>
+      <button type="button" role="tab" data-pane="customise"><i data-icon="sliders"></i>Customise</button>
       <button type="button" role="tab" data-pane="saved"><i data-icon="code"></i>My code</button>
       <button type="button" role="tab" data-pane="share"><i data-icon="star"></i>Share card</button>
+      <button type="button" role="tab" data-pane="plan"><i data-icon="tag"></i>Plan</button>
       <button type="button" role="tab" data-pane="data"><i data-icon="shield"></i>My data</button>
     </div>
+    <p class="error" id="error" role="alert" hidden></p>
 
     <section id="progress" role="tabpanel" aria-label="Progress">
       <p id="summary" aria-live="polite">Loading…</p>
       <ul class="stack" id="progress-list"></ul>
+    </section>
+
+    <section id="customise" class="card" role="tabpanel" aria-label="Customise" hidden>
+      <form id="customise-form" class="form">
+        <label>Display name<input type="text" name="name" maxlength="40" required></label>
+        <label>About you<textarea name="bio" maxlength="160" rows="3"></textarea></label>
+        <fieldset><legend>Picture shape</legend><div class="choices" id="shapes"></div></fieldset>
+        <fieldset><legend>Accent colour</legend><div class="choices" id="accents"></div></fieldset>
+        <fieldset>
+          <legend>Picture</legend>
+          <label>Upload a picture (up to 5 MB; it is shrunk and stays on this device)<input type="file" id="upload" accept="image/*"></label>
+          <div class="choices" id="presets" aria-label="Ready-made pictures"></div>
+          <button type="button" id="remove-picture">Use my initial instead</button>
+        </fieldset>
+        <button type="submit" class="primary">Save changes</button>
+        <p id="saved-note" role="status"></p>
+      </form>
     </section>
 
     <section id="saved" role="tabpanel" aria-label="My code" hidden>
@@ -33,14 +61,23 @@
     <section id="share" role="tabpanel" aria-label="Share card" hidden>
       <div class="actions">
         <label>Challenge <select id="share-challenge"></select></label>
+        <label class="check"><input type="checkbox" id="share-name"><span>Show my name</span></label>
         <button type="button" class="primary" id="download"><i data-icon="download"></i>Download picture</button>
       </div>
       <p class="muted">Made on your device. Post it wherever you like; the result on it is self-reported.</p>
       <canvas class="share" id="card" width="1200" height="630" role="img" aria-label="Share card preview"></canvas>
     </section>
 
+    <section id="plan" role="tabpanel" aria-label="Plan" hidden>
+      <div class="card" id="plan-now"></div>
+      <h2>Demo orders</h2>
+      <div class="card scroll" id="orders"></div>
+      <h2>Enquiries</h2>
+      <ul class="stack" id="enquiries"></ul>
+    </section>
+
     <section id="data" class="card" role="tabpanel" aria-label="My data" hidden>
-      <p>Your saved code, solved challenges and view setting are kept in this browser's storage. See the <a href="/privacy.html">privacy notice</a>.</p>
+      <p>Your demo account, saved code and progress are kept in this browser's storage. See the <a href="/privacy.html">privacy notice</a>.</p>
       <div class="actions">
         <button type="button" id="export"><i data-icon="download"></i>Download my data</button>
         <button type="button" id="erase"><i data-icon="trash"></i>Delete my data</button>

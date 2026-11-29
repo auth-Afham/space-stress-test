@@ -19,7 +19,8 @@ function card(challenge) {
   const done = SOLVED[read(solvedKey(challenge.id))];
   if (done) details.append(element("span", done, "badge pass"));
   const heading = element("h2");
-  heading.innerHTML = icon(challenge.kind === "rover" ? "rover" : "cube"); // fixed markup, no data
+  const symbols = { rover: "rover", orbit: "satellite", power: "satellite", telescope: "telescope", link: "satellite" };
+  heading.innerHTML = icon(symbols[challenge.kind] ?? "cube"); // fixed markup, no data
   heading.append(challenge.title);
   body.append(heading, element("p", challenge.summary), details);
   link.append(body);
@@ -29,7 +30,7 @@ function card(challenge) {
 
 async function start() {
   const all = await loadChallenges();
-  const names = ["All", ...new Set(all.map((challenge) => challenge.topic))];
+  const names = ["All", "Beginner", ...new Set(all.map((challenge) => challenge.topic))];
   topics.replaceChildren(
     ...names.map((name) => {
       const button = element("button", name);
@@ -41,7 +42,8 @@ async function start() {
   );
   const filter = (topic) => {
     selectTab(topics, topic);
-    list.replaceChildren(...all.filter((c) => topic === "All" || c.topic === topic).map(card));
+    const wanted = (c) => topic === "All" || c.topic === topic || c.level === topic;
+    list.replaceChildren(...all.filter(wanted).map(card));
   };
   enableArrowKeys(topics, filter);
   filter("All");

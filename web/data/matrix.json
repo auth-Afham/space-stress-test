@@ -1,0 +1,54 @@
+[
+  {
+    "domain": "Structures",
+    "items": [
+      { "id": "ST-01", "name": "Bending stress", "simple": "How hard the material is being stretched when something bends.", "formula": "stress = 6 F L / (b h²)", "challenges": ["bracket-strength"] },
+      { "id": "ST-02", "name": "Deflection", "simple": "How far the end moves when you push it.", "formula": "sag = F L³ / (3 E I)", "challenges": ["ruler-bend"] },
+      { "id": "ST-03", "name": "Natural frequency", "simple": "How fast something wobbles when you flick it.", "formula": "f = (1.8751² / 2πL²) √(E I / ρA)", "challenges": ["bracket-stiffness", "bracket-lightweight"] },
+      { "id": "ST-04", "name": "Margin of safety", "simple": "How much spare strength is left after allowing for surprises.", "formula": "MS = allowable / (stress × SF) − 1", "challenges": ["bracket-strength"] },
+      { "id": "ST-05", "name": "Finite element analysis", "simple": "Cutting a shape into many small pieces and solving them together.", "formula": "K u = F", "challenges": [] }
+    ]
+  },
+  {
+    "domain": "Vehicles",
+    "items": [
+      { "id": "VE-01", "name": "Centre of gravity", "simple": "The balance point of the whole vehicle.", "formula": "x_cg = Σ(mass × x) / Σ mass", "challenges": ["rover-slope"] },
+      { "id": "VE-02", "name": "Tip-over on slopes", "simple": "It tips when the balance point moves outside the wheels.", "formula": "tip angle = atan(track / 2h)", "challenges": ["rover-slope"] },
+      { "id": "VE-03", "name": "Drop landing", "simple": "The jolt a vehicle feels when it lands.", "formula": "equivalent load = energy / stopping distance", "challenges": [] },
+      { "id": "VE-04", "name": "Wheel loads", "simple": "How much weight each wheel carries.", "formula": "sum of wheel forces = weight", "challenges": [] }
+    ]
+  },
+  {
+    "domain": "Orbits",
+    "items": [
+      { "id": "OR-01", "name": "Orbital period", "simple": "How long one lap around the Earth takes.", "formula": "T = 2π √(a³ / μ)", "challenges": ["park-satellite"] },
+      { "id": "OR-02", "name": "Geostationary orbit", "simple": "The height where a satellite seems to stay still.", "formula": "T = one sidereal day", "challenges": ["park-satellite"] },
+      { "id": "OR-03", "name": "Eclipse time", "simple": "How long a satellite spends in the Earth's shadow.", "formula": "depends on altitude and Sun angle", "challenges": [] }
+    ]
+  },
+  {
+    "domain": "Power and heat",
+    "items": [
+      { "id": "PW-01", "name": "Solar panel sizing", "simple": "How much panel is needed to feed the satellite.", "formula": "P = S × A × efficiency × sunlight", "challenges": ["solar-power"] },
+      { "id": "PW-02", "name": "Sunlight fraction", "simple": "The share of each lap spent in light.", "formula": "time lit / lap time", "challenges": ["solar-power"] },
+      { "id": "TH-01", "name": "Equilibrium temperature", "simple": "The temperature where heat in equals heat out.", "formula": "α S A_sun = ε σ A T⁴", "challenges": [] },
+      { "id": "TH-02", "name": "Thermal cycling", "simple": "Parts grow and shrink as they heat and cool.", "formula": "strain = CTE × temperature change", "challenges": [] }
+    ]
+  },
+  {
+    "domain": "Optics",
+    "items": [
+      { "id": "OP-01", "name": "Diffraction limit", "simple": "The finest detail a mirror of a given size can show.", "formula": "θ = 1.22 λ / D", "challenges": ["sharper-than-hubble", "webb-infrared"] },
+      { "id": "OP-02", "name": "Light gathering", "simple": "A wider mirror catches more light.", "formula": "light ∝ D²", "challenges": ["sharper-than-hubble"] },
+      { "id": "OP-03", "name": "Infrared astronomy", "simple": "Seeing light with waves too long for our eyes.", "formula": "longer λ needs larger D", "challenges": ["webb-infrared"] }
+    ]
+  },
+  {
+    "domain": "Communications",
+    "items": [
+      { "id": "CM-01", "name": "Antenna gain", "simple": "How tightly a dish aims its signal.", "formula": "G = efficiency × (πD / λ)²", "challenges": ["voyager-call"] },
+      { "id": "CM-02", "name": "Link budget", "simple": "Adding up what strengthens and weakens a signal.", "formula": "Pr = P Gt Gr (λ / 4πd)²", "challenges": ["voyager-call"] },
+      { "id": "CM-03", "name": "Light-time delay", "simple": "Even radio waves take time to cross space.", "formula": "delay = distance / c", "challenges": ["voyager-call"] }
+    ]
+  }
+]

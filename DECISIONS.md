@@ -50,3 +50,14 @@
 - Design comparison keeps one pinned design in memory for the current page only.
 - The code reading tracker counts only first reads towards coverage, flags overlaps, and flags more than 500 lines an hour.
 - If Python has not loaded after 15 seconds the status says it is slow; after 60 seconds a message offers Retry.
+
+## 2026-11-29: fifth web release
+- Accounts are demonstrations stored in the browser, with passwords hashed (PBKDF2). This is not authentication: no server checks anything. It departs from the brief's API-key-only rule only on the website.
+- Checkout is simulated. It collects no card, bank login or other payment secret, uses invented bank names, and draws a picture that is not a readable QR code.
+- Maker and Studio use self-serve checkout; Classroom uses an enquiry form; nothing is sent.
+- Progress and the learning matrix belong to the browser, not to a demo account.
+- Beam and rover rules stay in code; newer challenge kinds list their rules in the challenge file.
+- Orbit, solar, telescope and radio models are first-order formulas. Load, efficiency, noise and transmitter power values are puzzle values.
+- The header collapses to a menu button when its contents don't fit, whatever the language.
+- Malay and Japanese cover menus, home page and sign-in (privacy notice in Malay only). Other pages stay English without a banner.
+- The learning matrix lists ideas by field. It is a learning aid, unrelated to security frameworks.

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Space Stress Test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/login.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main class="narrow">
+    <h1><i data-icon="user"></i><span data-i18n="auth.title">Your demo account</span></h1>
+    <p class="notice"><i data-icon="shield"></i><span data-i18n="auth.warning">Demo accounts are kept in this browser only. Don't use a real password.</span></p>
+    <div class="segmented switcher" id="views" role="tablist" aria-label="Account">
+      <button type="button" role="tab" data-pane="signin" data-i18n="auth.signin">Sign in</button>
+      <button type="button" role="tab" data-pane="register" data-i18n="auth.register">Create account</button>
+      <button type="button" role="tab" data-pane="device" data-i18n="auth.device">This device</button>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <section id="signin" class="card" role="tabpanel">
+      <form id="signin-form" class="form" novalidate>
+        <label><span data-i18n="auth.email">Email</span><input type="email" name="email" autocomplete="username" required></label>
+        <label><span data-i18n="auth.password">Password (8 characters or more)</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="primary" data-i18n="auth.signin">Sign in</button>
+        <button type="button" id="demo" data-i18n="auth.demo">Use the demo account</button>
+      </form>
+    </section>
+
+    <section id="register" class="card" role="tabpanel" hidden>
+      <form id="register-form" class="form" novalidate>
+        <label><span data-i18n="auth.name">Display name</span><input type="text" name="name" maxlength="40" autocomplete="nickname" required></label>
+        <label><span data-i18n="auth.email">Email</span><input type="email" name="email" maxlength="100" autocomplete="username" required></label>
+        <label><span data-i18n="auth.password">Password (8 characters or more)</span><input type="password" name="password" autocomplete="new-password" required></label>
+        <label><span data-i18n="auth.confirm">Repeat the password</span><input type="password" name="confirm" autocomplete="new-password" required></label>
+        <label class="check"><input type="checkbox" name="consent" required><span data-i18n="auth.consent">I understand this is a demo and accept the terms and privacy notice.</span></label>
+        <p><a href="/terms.html" data-i18n="nav.terms">Terms</a> · <a href="/privacy.html" data-i18n="nav.privacy">Privacy</a></p>
+        <button type="submit" class="primary" data-i18n="auth.register">Create account</button>
+      </form>
+    </section>
+
+    <section id="device" class="card" role="tabpanel" hidden>
+      <p data-i18n="auth.devicetext">Download or delete everything this site has saved in this browser.</p>
+      <div class="actions">
+        <button type="button" id="export"><i data-icon="download"></i><span data-i18n="auth.export">Download my data</span></button>
+        <button type="button" id="erase"><i data-icon="trash"></i><span data-i18n="auth.erase">Delete my data</span></button>
+      </div>
+      <p id="data-status" role="status"></p>
+    </section>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout (simulation) | Space Stress Test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/checkout.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main class="narrow" hidden>
+    <a class="back" href="/pricing.html"><i data-icon="back"></i>Pricing</a>
+    <h1 id="title"><i data-icon="tag"></i>Checkout</h1>
+    <p class="notice"><i data-icon="warning"></i><span><strong>Simulation.</strong> No money moves, nothing is sent, and no bank is contacted. Don't enter real payment details.</span></p>
+    <ol class="steps" id="steps" aria-label="Progress"></ol>
+    <p class="error" id="error" role="alert" hidden></p>
+    <section class="card" id="stage" aria-live="polite"></section>
+    <details class="card">
+      <summary>What a real payment flow would add</summary>
+      <p>A server creates the order and the amount, sends the buyer to a licensed payment provider, and trusts only the provider's signed server-to-server confirmation. It also handles retries, refunds, receipts, tax and data protection duties. None of that happens here.</p>
+      <p class="muted">FPX and DuitNow are payment services run by PayNet. This page imitates the general steps only and is not connected to or endorsed by PayNet or any bank.</p>
+    </details>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>

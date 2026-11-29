@@ -2,7 +2,7 @@
 
 Private. A planned stress-testing service for space hardware designs (no rockets). See [SPEC.md](SPEC.md).
 
-**Status:** a website with four in-browser challenges, and the report explainer. There is no meshing or finite element solver yet, so this cannot analyse an uploaded design.
+**Status:** a website with ten in-browser challenges, demo accounts and a simulated checkout, and the report explainer. There is no meshing or finite element solver yet, so this cannot analyse an uploaded design.
 
 ## Website
 
@@ -13,6 +13,11 @@ uv run uvicorn api.main:app --reload
 Open <http://127.0.0.1:8000>. The first load downloads Python into the browser, so it needs an internet connection. No `API_KEY` is needed for the website. Add `?tv=1` to an address for larger text.
 
 To add a challenge, edit `challenges/challenges.json` and add its solutions to `tests/test_challenges.py`.
+
+A new challenge of an existing kind needs a picture in `web/assets/img/<id>.svg` and an entry in
+`web/data/matrix.json`. A new kind also needs a model in `solvers/` and a 3D model in `web/assets/view.js`.
+
+Accounts and payments are demonstrations that live in the visitor's browser. Do not treat them as security.
 
 ## Run
 

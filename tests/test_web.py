@@ -29,9 +29,10 @@ def test_local_links_and_assets_exist() -> None:
 def test_every_page_is_in_the_navigation() -> None:
     """The shared header and footer menu must reach every page (single challenges sit under the list)."""
     layout = (WEB / "assets" / "layout.js").read_text(encoding="utf-8")
-    linked = set(re.findall(r'href: "([^"]+)"', layout))
+    linked = set(re.findall(r'page\("[^"]+", "\w+", "([^"]+)"\)', layout))
     pages = {"/" if p.name == "index.html" else f"/{p.name}" for p in WEB.glob("*.html")}
-    assert linked == pages - {"/challenge.html"}
+    # Single challenges are reached from the list, and checkout from the pricing page.
+    assert linked == pages - {"/challenge.html", "/checkout.html"}
 
 
 def test_every_icon_used_is_defined() -> None:
@@ -43,6 +44,7 @@ def test_every_icon_used_is_defined() -> None:
         used |= set(re.findall(r'data-icon="(\w+)"', source))
         used |= set(re.findall(r'\bicon\("(\w+)"\)', source))
         used |= set(re.findall(r'\bicon: "(\w+)"', source))
+        used |= set(re.findall(r'page\("[^"]+", "(\w+)"', source))
     assert used and used <= defined, used - defined
 
 

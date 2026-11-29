@@ -275,9 +275,11 @@ function draw(report) {
 }
 
 function answer(question) {
-  const docs = DOCS[challenge.kind];
+  const docs = docsFor(challenge);
   const lines = [];
-  if (question === "limits") {
+  if (question === "simple") {
+    lines.push(challenge.simple);
+  } else if (question === "limits") {
     lines.push(docs.limits);
   } else if (!last) {
     lines.push("Run your code first, then ask again.");
@@ -311,10 +313,12 @@ for (const button of document.querySelectorAll("[data-ask]")) {
 
 const quote = (value) => (typeof value === "string" ? `"${value}"` : value);
 
-function starterCode({ kind, starter: values }) {
-  const model = kind === "beam" ? "Beam" : "Rover";
+// Newer challenges carry their own notes; beam and rover notes live in docs.js.
+const docsFor = (item) => item.docs ?? DOCS[item.kind];
+
+function starterCode({ kind, module, model, starter: values }) {
   const lines = Object.entries(values).map(([name, value]) => `    ${name}=${quote(value)},`);
-  return `from solvers.${kind} import ${model}
+  return `from solvers.${module} import ${model}
 
 # Change the design until every check passes. The goal is in the Results and Docs panels.
 ${kind} = ${model}(
@@ -436,11 +440,14 @@ async function start() {
     status.textContent = "Pick one from the challenge list.";
     return;
   }
-  const docs = DOCS[challenge.kind];
+  const docs = docsFor(challenge);
   document.title = `${challenge.title} | Space Stress Test`;
   $("#title").textContent = challenge.title;
   $("#goal").textContent = challenge.goal;
+  $("#simple").textContent = `In simple words: ${challenge.simple}`;
+  $("#simple").hidden = challenge.level !== "Beginner";
   $("#docs").replaceChildren(
+    paragraph("In simple words", challenge.simple),
     paragraph("Goal", challenge.goal),
     paragraph("Your code", docs.code),
     paragraph("Formulas", docs.formulas, "pre"),

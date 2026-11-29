@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning matrix | Space Stress Test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/matrix.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main class="full">
+    <h1><i data-icon="grid"></i>Learning matrix</h1>
+    <p>The ideas behind space hardware, grouped by field. Select one to read it simply, practise it, and record how you're doing. Saved in this browser only.</p>
+    <p id="summary" aria-live="polite" class="muted">Loading…</p>
+    <ul class="legend" aria-label="Key">
+      <li><span class="dot" data-state="none"></span>Not started</li>
+      <li><span class="dot" data-state="learning"></span>Learning</li>
+      <li><span class="dot" data-state="practised"></span>Practised (challenge solved)</li>
+      <li><span class="dot" data-state="confident"></span>Confident</li>
+      <li><span class="dot" data-state="planned"></span>No challenge yet</li>
+    </ul>
+    <div class="segmented switcher" id="domains" role="tablist" aria-label="Field"></div>
+    <div class="matrix" id="matrix"></div>
+    <dialog class="card technique" id="detail" aria-labelledby="detail-title">
+      <h2 id="detail-title"></h2>
+      <p id="detail-simple"></p>
+      <pre id="detail-formula"></pre>
+      <p id="detail-links"></p>
+      <label>How are you doing?
+        <select id="detail-state">
+          <option value="">Not recorded</option>
+          <option value="learning">Learning</option>
+          <option value="confident">Confident</option>
+        </select>
+      </label>
+      <button type="button" id="detail-close">Close</button>
+    </dialog>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>

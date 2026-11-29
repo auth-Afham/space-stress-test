@@ -9,6 +9,12 @@ from solvers.rover import Rover
 
 # id -> (changes that pass without the bonus or None, changes that earn the bonus)
 SOLUTIONS = {
+    "ruler-bend": ({"height_mm": 4.5}, {"width_mm": 12, "height_mm": 5.5}),
+    "park-satellite": ({"altitude_km": 35750}, {"altitude_km": 35800}),
+    "solar-power": ({"area_m2": 0.12}, {"area_m2": 0.09}),
+    "sharper-than-hubble": ({"mirror_m": 5.0}, {"mirror_m": 3.2}),
+    "webb-infrared": ({"mirror_m": 6.0}, {"mirror_m": 5.1}),
+    "voyager-call": ({"dish_m": 3.5, "power_W": 20}, {"dish_m": 4.0, "power_W": 15}),
     "bracket-stiffness": ({"height_mm": 5}, {"width_mm": 5, "height_mm": 8}),
     "bracket-strength": (
         {"width_mm": 10, "height_mm": 8},
@@ -24,9 +30,9 @@ SOLUTIONS = {
 
 def solve(challenge_id: str, changes: dict) -> dict:
     challenge = challenges()[challenge_id]
-    model = {"beam": "Beam", "rover": "Rover"}[challenge["kind"]]
+    model = challenge["model"]
     arguments = ", ".join(f"{k}={v!r}" for k, v in {**challenge["starter"], **changes}.items())
-    source = f"from solvers.{challenge['kind']} import {model}\n{challenge['kind']} = {model}({arguments})\n"
+    source = f"from solvers.{challenge['module']} import {model}\n{challenge['kind']} = {model}({arguments})\n"
     reply = json.loads(run(source, challenge_id))
     assert reply["ok"], reply
     return reply["report"]

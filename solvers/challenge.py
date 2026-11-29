@@ -14,10 +14,18 @@ from pathlib import Path
 
 from solvers.beam import Beam, OutOfRange, materials
 from solvers.rover import Rover
+from solvers.space import Orbit, RadioLink, SolarArray, Telescope
 
 CHALLENGES_PATH = Path(__file__).resolve().parent.parent / "challenges" / "challenges.json"
 DEFAULT_CHALLENGE = "bracket-stiffness"
-MODELS = {"beam": Beam, "rover": Rover}
+MODELS = {
+    "beam": Beam,
+    "rover": Rover,
+    "orbit": Orbit,
+    "power": SolarArray,
+    "telescope": Telescope,
+    "link": RadioLink,
+}
 MAX_OUTPUT_CHARS = 4000
 
 
@@ -69,6 +77,15 @@ def evaluate_beam(beam: Beam, rules: dict) -> dict:
                 result.mass_g <= rules["max_mass_g"],
                 "Mass is density x width x height x length. Decide which dimension is doing the work "
                 "and trim the other.",
+            )
+        )
+    if "max_deflection_mm" in rules:
+        checks.append(
+            check(
+                f"The end sags {rules['max_deflection_mm']:g} mm or less",
+                f"{result.tip_deflection_mm:.2f} mm",
+                result.tip_deflection_mm <= rules["max_deflection_mm"],
+                "Sag falls with the cube of the thickness: a little thicker helps a lot.",
             )
         )
     checks.append(
@@ -131,6 +148,35 @@ def evaluate_rover(rover: Rover, rules: dict) -> dict:
     }
 
 
+def meets(value: float, rule: dict) -> bool:
+    """True if a value satisfies a rule with "min", "max", or "target" and "tolerance"."""
+    if "target" in rule:
+        return abs(value - rule["target"]) <= rule["tolerance"]
+    return rule.get("min", value) <= value <= rule.get("max", value)
+
+
+def evaluate_listed(design: object, challenge: dict) -> dict:
+    """Checks and metrics for challenges whose rules are listed in the challenge file."""
+    results = asdict(design.analyse())
+    values = {**asdict(design), **results}
+
+    def show(metric: str) -> str:
+        spec = next((m for m in challenge["metrics"] if m["metric"] == metric), None)
+        if spec is None:
+            return f"{values[metric]:g}"
+        return f"{values[metric]:,.{spec['digits']}f} {spec['unit']}"
+
+    return {
+        "results": results,
+        "checks": [
+            check(rule["label"], show(rule["metric"]), meets(values[rule["metric"]], rule), rule["hint"])
+            for rule in challenge["rules"]
+        ],
+        "metrics": [[m["label"], show(m["metric"])] for m in challenge["metrics"]],
+        "notes": ["First-order formula, run in your browser. " + challenge["docs"]["limits"]],
+    }
+
+
 EVALUATORS = {"beam": evaluate_beam, "rover": evaluate_rover}
 
 
@@ -141,7 +187,10 @@ def evaluate(design: object, challenge_id: str = DEFAULT_CHALLENGE) -> dict:
     for name, required in challenge["fixed"].items():
         if getattr(design, name) != required:
             raise OutOfRange(f"this challenge fixes {name} at {required:g}")
-    report = EVALUATORS[kind](design, challenge["rules"])
+    if kind in EVALUATORS:
+        report = EVALUATORS[kind](design, challenge["rules"])
+    else:
+        report = evaluate_listed(design, challenge)
     passed = all(item["passed"] for item in report["checks"])
     params = asdict(design)
     bonus = challenge["bonus"]
@@ -150,7 +199,7 @@ def evaluate(design: object, challenge_id: str = DEFAULT_CHALLENGE) -> dict:
         "kind": kind,
         "params": params,
         "passed": passed,
-        "bonus": passed and measured <= bonus["max"],
+        "bonus": passed and meets(measured, bonus),
         **report,
     }
 

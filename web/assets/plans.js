@@ -1,46 +1,30 @@
-// Illustrative plans. The prices are invented for demonstration; nothing can be bought.
+// The pricing page: plans side by side and a comparison table.
+import { current, signInAddress } from "/assets/account.js";
 import { element } from "/assets/catalog.js";
 import { icon } from "/assets/icons.js";
+import { FEATURES, PLANS, priceText } from "/assets/plans-data.js";
 import { initSwitcher } from "/assets/tabs.js";
-
-const MONTHS_CHARGED_PER_YEAR = 10;
-const PLANS = [
-  { id: "learner", icon: "book", name: "Learner", monthlyRM: 0, who: "Trying things out" },
-  { id: "maker", icon: "bulb", name: "Maker", monthlyRM: 19, who: "Students and hobbyists" },
-  { id: "studio", icon: "box", name: "Studio", monthlyRM: 79, who: "Small teams building hardware" },
-  { id: "classroom", icon: "user", name: "Classroom", monthlyRM: 199, who: "A teacher and their group" },
-];
-const ALL = PLANS.map((plan) => plan.id);
-const FEATURES = [
-  { label: "All browser challenges", ready: true, plans: ALL },
-  { label: "Rule-based helper", ready: true, plans: ALL },
-  { label: "Profile saved on your device", ready: true, plans: ALL },
-  { label: "Share cards", ready: true, plans: ALL },
-  { label: "Analysis of uploaded designs", ready: false, plans: ["maker", "studio", "classroom"] },
-  { label: "Saved reports on every device", ready: false, plans: ["maker", "studio", "classroom"] },
-  { label: "Compare two design revisions", ready: false, plans: ["studio", "classroom"] },
-  { label: "Priority in the job queue", ready: false, plans: ["studio"] },
-  { label: "Group challenge sets and progress", ready: false, plans: ["classroom"] },
-];
 
 let period = "month";
 
-function priceText({ monthlyRM }) {
-  if (!monthlyRM) return ["Free", ""];
-  return period === "month"
-    ? [`RM ${monthlyRM}`, " per month, illustrative"]
-    : [`RM ${monthlyRM * MONTHS_CHARGED_PER_YEAR}`, " per year (2 months free), illustrative"];
-}
-
-function showView(id) {
-  document.querySelector(`#views [data-pane="${id}"]`).click();
+// Where each plan's button leads depends on whether someone is signed in.
+function destination(plan) {
+  const user = current();
+  if (user && user.plan === plan.id && plan.flow !== "enquiry") return ["Your current plan", "/profile.html#plan"];
+  if (plan.flow === "free") {
+    return user ? ["Go to your profile", "/profile.html"] : ["Sign up free", "/login.html?tab=register&next=/profile.html"];
+  }
+  const checkout = `/checkout.html?plan=${plan.id}&period=${period}`;
+  const label = plan.flow === "enquiry" ? "Send an enquiry" : `Choose ${plan.name}`;
+  return [label, user ? checkout : signInAddress(checkout)];
 }
 
 function column(plan) {
   const card = element("article", "", "plan");
   card.id = `plan-${plan.id}`;
   const price = element("p", "", "price");
-  price.dataset.plan = plan.id;
+  const [amount, unit] = priceText(plan, period);
+  price.append(amount, element("small", unit));
   const list = element("ul", "", "features");
   for (const feature of FEATURES.filter((item) => item.plans.includes(plan.id))) {
     const item = element("li");
@@ -49,28 +33,14 @@ function column(plan) {
     if (!feature.ready) item.append(element("span", "Planned", "badge"));
     list.append(item);
   }
-  let action;
-  if (plan.monthlyRM) {
-    action = element("button", "Estimate computing cost");
-    action.type = "button";
-    action.addEventListener("click", () => showView("estimator"));
-  } else {
-    action = element("a", "Start a challenge", "button primary");
-    action.href = "/challenges.html";
-  }
+  const [label, href] = destination(plan);
+  const action = element("a", label, `button${plan.flow === "free" ? "" : " primary"}`);
+  action.href = href;
   const heading = element("h2");
   heading.innerHTML = icon(plan.icon); // fixed markup
   heading.append(plan.name);
   card.append(heading, element("p", plan.who, "muted"), price, list, action);
   return card;
-}
-
-function showPrices() {
-  for (const node of document.querySelectorAll(".price")) {
-    const [amount, unit] = priceText(PLANS.find((plan) => plan.id === node.dataset.plan));
-    node.replaceChildren(amount, element("small", unit));
-  }
-  drawComparison();
 }
 
 function drawComparison() {
@@ -80,23 +50,28 @@ function drawComparison() {
     for (const text of cells) row.append(element(tag, text));
   };
   addRow(["Feature", ...PLANS.map((plan) => plan.name)], "th");
-  addRow(["Price (illustrative)", ...PLANS.map((plan) => priceText(plan)[0])]);
+  addRow(["Price (illustrative)", ...PLANS.map((plan) => priceText(plan, period)[0])]);
   for (const feature of FEATURES) {
     const mark = feature.ready ? "✔ Yes" : "Planned";
-    addRow([feature.label, ...ALL.map((id) => (feature.plans.includes(id) ? mark : "–"))]);
+    addRow([feature.label, ...PLANS.map((plan) => (feature.plans.includes(plan.id) ? mark : "–"))]);
   }
   document.getElementById("comparison").replaceChildren(table);
 }
 
-document.getElementById("plan-list").replaceChildren(...PLANS.map(column));
+function draw() {
+  document.getElementById("plan-list").replaceChildren(...PLANS.map(column));
+  drawComparison();
+}
+
 for (const button of document.querySelectorAll("#billing button")) {
   button.addEventListener("click", () => {
     period = button.dataset.period;
     for (const other of document.querySelectorAll("#billing button")) {
       other.setAttribute("aria-pressed", String(other === button));
     }
-    showPrices();
+    draw();
   });
 }
-showPrices();
+addEventListener("account-changed", draw);
+draw();
 initSwitcher(document.getElementById("views"));

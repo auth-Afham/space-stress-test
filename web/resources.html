@@ -8,20 +8,47 @@
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="module" src="/assets/layout.js"></script>
   <script type="module" src="/assets/tabs.js"></script>
+  <script type="module" src="/assets/cheatsheet.js"></script>
 </head>
 <body>
   <site-header></site-header>
   <main>
     <h1><i data-icon="book"></i>Resources</h1>
-    <p>Places to learn more. These are other people's websites.</p>
+    <p>Learn the words and formulas here, then go further on other people's websites.</p>
     <div class="segmented switcher" role="tablist" aria-label="Resource type" data-switcher>
+      <button type="button" role="tab" data-pane="glossary"><i data-icon="chat"></i>Glossary</button>
+      <button type="button" role="tab" data-pane="formulas"><i data-icon="file"></i>Formulas</button>
+      <button type="button" role="tab" data-pane="missions"><i data-icon="rocket"></i>Missions</button>
       <button type="button" role="tab" data-pane="learn"><i data-icon="book"></i>Learn</button>
       <button type="button" role="tab" data-pane="tools"><i data-icon="code"></i>Tools</button>
-      <button type="button" role="tab" data-pane="data"><i data-icon="file"></i>Data</button>
+      <button type="button" role="tab" data-pane="data"><i data-icon="chart"></i>Data</button>
     </div>
-    <ul class="stack" id="learn" role="tabpanel">
+    <dl class="card glossary" id="glossary" role="tabpanel">
+      <dt>Altitude</dt><dd>Height above the Earth's surface.</dd>
+      <dt>Arcsecond</dt><dd>A tiny angle: 1/3600 of a degree.</dd>
+      <dt>AU (astronomical unit)</dt><dd>The average distance from the Earth to the Sun, about 150 million kilometres.</dd>
+      <dt>Cantilever</dt><dd>A bar held at one end only, like a diving board.</dd>
+      <dt>Centre of gravity</dt><dd>The point where an object balances.</dd>
+      <dt>Deflection</dt><dd>How far something moves when it bends.</dd>
+      <dt>Diffraction limit</dt><dd>The blur no mirror can avoid, because light travels as waves.</dd>
+      <dt>Geostationary orbit</dt><dd>An orbit above the equator where a satellite stays over one spot.</dd>
+      <dt>Margin of safety</dt><dd>Spare strength after allowing for a safety factor. Below zero means fail.</dd>
+      <dt>Natural frequency</dt><dd>The rate at which something wobbles on its own after a flick.</dd>
+      <dt>Stress</dt><dd>Force spread over an area inside a material.</dd>
+      <dt>Yield strength</dt><dd>The stress at which a metal starts to stay bent.</dd>
+    </dl>
+    <div class="stack" id="formulas" role="tabpanel" hidden><p>Loading formulas…</p></div>
+    <ul class="stack" id="missions" role="tabpanel" hidden>
+      <li class="card"><h2><a href="https://science.nasa.gov/mission/voyager/">Voyager</a></h2><p>Two probes launched in 1977, now beyond the planets.</p></li>
+      <li class="card"><h2><a href="https://science.nasa.gov/mission/hubble/">Hubble Space Telescope</a></h2><p>A 2.4 m telescope orbiting the Earth.</p></li>
+      <li class="card"><h2><a href="https://science.nasa.gov/mission/webb/">James Webb Space Telescope</a></h2><p>A 6.5 m infrared telescope.</p></li>
+      <li class="card"><h2><a href="https://science.nasa.gov/mission/mer-opportunity/">Opportunity rover</a></h2><p>A Mars rover that far outlasted its planned mission.</p></li>
+    </ul>
+    <ul class="stack" id="learn" role="tabpanel" hidden>
       <li class="card"><h2><a href="https://docs.python.org/3/tutorial/">The Python Tutorial</a></h2><p>The language used in the challenges.</p></li>
       <li class="card"><h2><a href="https://standards.nasa.gov/">NASA Technical Standards</a></h2><p>Standards that real space projects work to.</p></li>
+      <li class="card"><h2><a href="https://ntrs.nasa.gov/">NASA Technical Reports Server</a></h2><p>Research papers and reports.</p></li>
+      <li class="card"><h2><a href="/matrix.html">Learning matrix</a></h2><p>Track the ideas you have practised on this site.</p></li>
     </ul>
     <ul class="stack" id="tools" role="tabpanel" hidden>
       <li class="card"><h2><a href="https://pyodide.org/en/stable/">Pyodide</a></h2><p>Runs Python in the browser here.</p></li>
@@ -30,6 +57,7 @@
       <li class="card"><h2><a href="http://www.dhondt.de/">CalculiX</a></h2><p>Finite element solver planned for later.</p></li>
     </ul>
     <ul class="stack" id="data" role="tabpanel" hidden>
+      <li class="card"><h2><a href="https://celestrak.org/">CelesTrak</a></h2><p>Public satellite orbit data.</p></li>
       <li class="card"><h2><a href="https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-6061-T6-6061-T651.pdf">Aluminium 6061-T6 datasheet</a></h2><p>Typical values, marked "not for design".</p></li>
       <li class="card"><h2><a href="https://quickparts.com/wp-content/uploads/2024/05/Aluminum-7075.pdf">Aluminium 7075-T6 datasheet</a></h2><p>Typical values, marked "not for design".</p></li>
     </ul>

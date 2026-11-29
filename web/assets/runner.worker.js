@@ -4,6 +4,7 @@ const FILES = [
   "solvers/__init__.py",
   "solvers/beam.py",
   "solvers/rover.py",
+  "solvers/space.py",
   "solvers/challenge.py",
   "materials/materials.yaml",
   "challenges/challenges.json",

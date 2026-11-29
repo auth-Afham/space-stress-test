@@ -55,3 +55,13 @@
 **Not done:** accounts, bot management, reviews, careers, full translation, public hosting.
 
 **Not tested:** a real television, other browsers, real phones, screen readers. The Malay text has not been checked by a fluent reviewer.
+
+## 2026-11-29: fifth web release
+**Done**
+- Six more challenges (beginner structure, orbit, solar power, two telescopes, deep-space radio), each explained simply.
+- Demo registration and sign-in, customisable profile, simulated checkout and enquiry.
+- Longer home page, learning matrix, glossary and formula sheet, Japanese, calmer footer.
+
+**Not done:** real accounts or payments, bot management, reviews, careers, full translation, public hosting.
+
+**Not tested:** a real television, other browsers, real phones, screen readers. Malay and Japanese text has not been checked by fluent readers.
