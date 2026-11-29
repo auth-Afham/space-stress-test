@@ -1,0 +1,23 @@
+# Material properties. Every entry needs a source and a basis.
+# These are TYPICAL values that the source marks "not for design".
+# Real design work needs specification minimums for the product form and thickness.
+
+aluminium_6061_t6:
+  name: Aluminium 6061-T6
+  density_kg_per_m3: 2700        # printed as 2.7 g/cc
+  youngs_modulus_GPa: 68.9
+  yield_strength_MPa: 276
+  basis: typical, not for design
+  source: "ASM Material Data Sheet, Aluminum 6061-T6; 6061-T651 (Aluminum Association typical values)"
+  source_url: https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-6061-T6-6061-T651.pdf
+  accessed: 2026-11-29
+
+aluminium_7075_t6:
+  name: Aluminium 7075-T6
+  density_kg_per_m3: 2810        # printed as 2.81 g/cc
+  youngs_modulus_GPa: 71.7
+  yield_strength_MPa: 503
+  basis: typical, not for design
+  source: "ASM Material Data Sheet, Aluminum 7075-T6; 7075-T651 (Aluminum Association typical values)"
+  source_url: https://quickparts.com/wp-content/uploads/2024/05/Aluminum-7075.pdf
+  accessed: 2026-11-29

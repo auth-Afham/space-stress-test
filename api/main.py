@@ -1,15 +1,30 @@
-"""HTTP API: health check and report explainer."""
+"""HTTP API (health check, report explainer) and the website."""
 
+import mimetypes
 import os
 import secrets
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from reports.explainer import explain
 from reports.llm import explain_with_llm
 from reports.schema import Report
+
+ROOT = Path(__file__).resolve().parent.parent
+# The only files outside web/ that the browser may fetch (for the in-browser Python runner).
+BROWSER_FILES = {
+    "solvers/__init__.py",
+    "solvers/beam.py",
+    "solvers/challenge.py",
+    "materials/materials.yaml",
+}
+# Some Windows installs map .js to text/plain, which browsers refuse to run as a module.
+mimetypes.add_type("text/javascript", ".js")
 
 app = FastAPI(title="space-stress-test")
 
@@ -37,3 +52,14 @@ def health() -> dict[str, str]:
 def explain_report(body: Question) -> dict[str, str]:
     answer = explain_with_llm if body.use_llm else explain
     return {"answer": answer(body.report, body.question)}
+
+
+@app.get("/py/{path:path}", include_in_schema=False)
+def browser_file(path: str) -> FileResponse:
+    if path not in BROWSER_FILES:
+        raise HTTPException(404)
+    return FileResponse(ROOT / path, media_type="text/plain")
+
+
+# Keep last: it answers every path not matched above.
+app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

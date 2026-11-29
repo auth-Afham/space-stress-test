@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ | Space Stress Test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main>
+    <h1>Frequently asked questions</h1>
+    <details class="card"><summary>Is this a real engineering service?</summary>
+      <p>No. It is a demonstration. Nothing is sold, and no result should be used to design real hardware.</p></details>
+    <details class="card"><summary>Does the simulation run in the cloud?</summary>
+      <p>No. The challenge runs Python on your own device using Pyodide.</p></details>
+    <details class="card"><summary>Is this finite element analysis?</summary>
+      <p>No. The challenge uses analytic Euler-Bernoulli beam formulas. The 3D view draws those results and does not compute anything itself.</p></details>
+    <details class="card"><summary>Where do the material values come from?</summary>
+      <p>From published datasheets, named under each result. They are typical values marked "not for design".</p></details>
+    <details class="card"><summary>What happens to my code?</summary>
+      <p>It is not uploaded. It is saved in your browser's local storage so it's there next time. Reset replaces it with the starter code.</p></details>
+    <details class="card"><summary>Do I need an account?</summary>
+      <p>No. There are no accounts. Your browser does download the Python and 3D libraries from the jsDelivr network, which sees the request like any web server would.</p></details>
+    <details class="card"><summary>Why is the first run slow?</summary>
+      <p>Your browser downloads the Python runtime first. Later visits are usually faster.</p></details>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>

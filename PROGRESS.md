@@ -14,3 +14,13 @@
 **Blockers on this machine:** Docker, Gmsh and CalculiX were not found.
 
 **Next:** install Docker, then finish Phase 0 and start Phase 1 with the cantilever benchmark.
+
+## 2026-11-29: first web release
+**Done**
+- Home, challenge, roadmap, FAQ and about pages with shared header and footer.
+- Cantilever challenge: code editor, in-browser Python, results, 3D view, sliders.
+- 58 unit tests pass. 54 browser checks passed in headless Edge at desktop and phone sizes, after moving code to the left and results to the bottom right.
+
+**Not tested:** other browsers, real phones, screen readers.
+
+**Not done:** public hosting. The site needs the FastAPI server, or a build step for static hosting.

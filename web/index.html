@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space Stress Test</title>
+  <meta name="description" content="Practise space hardware structural design in your browser.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main>
+    <section class="hero">
+      <h1>Can your part survive the load?</h1>
+      <p>Change a design with code or sliders, run it in your browser, and see whether it passes and why.</p>
+      <a class="button primary" href="/challenge.html">Try the cantilever challenge</a>
+    </section>
+    <section class="steps" aria-label="How it works">
+      <div class="card"><h2>1. Change</h2><p>Pick a material and a cross-section.</p></div>
+      <div class="card"><h2>2. Run</h2><p>Python runs on your own device. Your code isn't uploaded.</p></div>
+      <div class="card"><h2>3. Check</h2><p>Compare stress margin, frequency and mass against the targets.</p></div>
+    </section>
+    <p class="muted">Today: one challenge using textbook beam formulas. Finite element analysis of uploaded designs is planned, not built.</p>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>
