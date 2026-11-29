@@ -1,6 +1,7 @@
 // Draws the analytic result. It computes no engineering values of its own.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const BEAM_SCALE = 1 / 20; // scene units per mm
 const ROVER_SCALE = 1 / 100;
@@ -97,6 +98,7 @@ function roverModel({ params, results }) {
   return { group, camera: [0, 4, 24], target: [0, 0, 0] };
 }
 
+
 const ball = (radius, color) => new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 24), material(color));
 
 function circle(radius, color) {
@@ -177,7 +179,70 @@ function linkModel({ params }) {
   return { group, camera: [0, 3, 19], target: [0, 0, 0] };
 }
 
+// A coaxial drone over red ground. One scene unit is a third of a metre.
+function droneModel({ kind, params, passed }) {
+  const group = new THREE.Group();
+  const craft = new THREE.Group();
+  const diameter = params.rotor_diameter_m * 3;
+  craft.add(box(1, 0.8, 1, 0xd9d2c0));
+  if (kind === "hover") {
+    const size = 0.4 + params.battery_kg * 1.6;
+    craft.add(box(size, 0.45, size, 0x2f6fd6, 0, -0.65, 0));
+  }
+  craft.add(box(0.12, 1.4, 0.12, 0x8d97ad, 0, 1, 0), box(0.9, 0.35, 0.9, 0x2b3142, 0, 1.95, 0));
+  const rotors = [0.85, 1.55].map((height) => {
+    const rotor = new THREE.Group();
+    rotor.add(box(diameter, 0.05, 0.22, 0x2b3142));
+    const sweep = new THREE.Mesh(
+      new THREE.CircleGeometry(diameter / 2, 48),
+      new THREE.MeshBasicMaterial({ color: 0x9fb4ff, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    sweep.rotation.x = -Math.PI / 2;
+    sweep.userData.noShadow = true;
+    rotor.add(sweep);
+    rotor.position.y = height;
+    craft.add(rotor);
+    return rotor;
+  });
+  for (const x of [-0.8, 0.8]) {
+    for (const z of [-0.8, 0.8]) {
+      const leg = box(0.1, 1.1, 0.1, 0x8d97ad, x, -0.75, z);
+      leg.rotation.z = x * 0.35;
+      leg.rotation.x = -z * 0.35;
+      craft.add(leg);
+    }
+  }
+  group.add(craft);
+  const ground = -3;
+  const resting = ground + 1.3;
+  const spin = kind === "lift" ? Math.min(params.rpm, 3500) / 9000 : 0.25;
+  const animate = (time) => {
+    rotors[0].rotation.y = time * spin * 0.06;
+    rotors[1].rotation.y = -time * spin * 0.06;
+    craft.position.y = passed ? 0.3 + Math.sin(time / 500) * 0.2 : resting;
+  };
+  animate(0);
+  return { group, animate, live: true, floor: ground, floorColour: 0x9a5b36, camera: [5, 3, 13], target: [0, 0, 0] };
+}
+
+function starfield() {
+  const positions = new Float32Array(900 * 3);
+  for (let i = 0; i < positions.length; i += 3) {
+    // A fixed spread on a large sphere, the same every time.
+    const k = i / 3 + 1;
+    const height = ((k * 0.7548776662) % 1) * 2 - 1;
+    const angle = k * 2.39996323;
+    const flat = Math.sqrt(1 - height * height);
+    positions.set([Math.cos(angle) * flat * 90, height * 90, Math.sin(angle) * flat * 90], i);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  return new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xcfd9ff, size: 0.28 }));
+}
+
 const MODELS = {
+  lift: droneModel,
+  hover: droneModel,
   beam: beamModel,
   rover: roverModel,
   orbit: orbitModel,
@@ -197,10 +262,36 @@ export function createView(container) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enablePan = false;
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x30343c, 2.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-  sun.position.set(4, 8, 6);
-  scene.add(sun);
+  // Film-like tone mapping, soft reflections from a studio environment, a shadow-casting sun
+  // and a cool rim light from behind.
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const generator = new THREE.PMREMGenerator(renderer);
+  scene.environment = generator.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.35;
+  generator.dispose();
+
+  scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x2a2018, 0.9));
+  const sun = new THREE.DirectionalLight(0xfff2df, 2.6);
+  sun.position.set(6, 11, 8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.bias = -0.0005;
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 45 });
+  const rim = new THREE.DirectionalLight(0x6f8cff, 1.2);
+  rim.position.set(-8, 4, -9);
+  scene.add(sun, rim, starfield());
+  let daylight = false;
+
+  // The sun travels across the sky, turning warmer near the horizon.
+  function moveSun(time) {
+    const angle = daylight ? ((time / 9000) % 1) * Math.PI : 1.05;
+    const height = Math.sin(angle);
+    sun.position.set(Math.cos(angle) * 14, 2 + height * 11, 8);
+    sun.color.setHSL(0.07 + height * 0.04, 0.85 - height * 0.55, 0.55 + height * 0.35);
+    sun.intensity = daylight ? 0.8 + height * 2.4 : 2.6;
+  }
 
   let model = null;
   let kind = null;
@@ -231,6 +322,7 @@ export function createView(container) {
 
   renderer.setAnimationLoop((time) => {
     if (!container.clientWidth) return;
+    if (daylight) moveSun(time);
     if (model?.live || vibrate) model?.animate?.(time, true);
     controls.update();
     renderer.render(scene, camera);
@@ -240,6 +332,19 @@ export function createView(container) {
     show(report) {
       remove();
       model = MODELS[report.kind](report);
+      model.group.traverse((object) => {
+        if (!object.isMesh || object.userData.noShadow) return;
+        object.castShadow = object.receiveShadow = true;
+      });
+      // A ground disc to catch shadows, for models that don't draw their own.
+      const floor = model.floor ?? (report.kind === "beam" ? -3 : null);
+      if (floor !== null) {
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(11, 64), material(model.floorColour ?? 0x1c2333));
+        disc.rotation.x = -Math.PI / 2;
+        disc.position.y = floor;
+        disc.receiveShadow = true;
+        model.group.add(disc);
+      }
       scene.add(model.group);
       if (kind !== report.kind) {
         // Keep the visitor's viewpoint between runs of the same kind.
@@ -249,6 +354,13 @@ export function createView(container) {
       }
     },
     clear: remove,
+    setDaylight(on) {
+      daylight = on;
+      if (!on) {
+        moveSun(0);
+        sun.color.set(0xfff2df);
+      }
+    },
     setVibrate(on) {
       vibrate = on;
       model?.animate?.(0, on);

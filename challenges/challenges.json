@@ -267,6 +267,102 @@
     }
   },
   {
+    "id": "mars-lift",
+    "title": "Get a drone off the ground on Mars",
+    "topic": "Drones",
+    "level": "Beginner",
+    "kind": "lift",
+    "module": "drones",
+    "model": "Lift",
+    "summary": "Spin rotors fast and wide enough to lift off in very thin air.",
+    "simple": "Mars has very little air, so a drone must spin big blades very fast. Spin too fast and the blade tips get close to the speed of sound. Find a size and speed that lifts safely.",
+    "goal": "Make thrust at least 1.2 times the weight, keeping the blade tips at Mach 0.7 or less and the rotor 1.5 m or less. Bonus: rotor of 1.3 m or less.",
+    "fixed": {
+      "mass_kg": 1.8,
+      "thrust_coefficient": 0.007
+    },
+    "rules": [
+      {
+        "metric": "thrust_to_weight",
+        "min": 1.2,
+        "label": "Thrust is at least 1.2 times the weight",
+        "hint": "Thrust grows with the square of tip speed and the square of rotor width."
+      },
+      {
+        "metric": "tip_mach",
+        "max": 0.7,
+        "label": "Blade tips are at Mach 0.7 or less",
+        "hint": "Lower the rpm, or shorten the rotor."
+      },
+      {
+        "metric": "rotor_diameter_m",
+        "max": 1.5,
+        "label": "Rotor is 1.5 m wide or less",
+        "hint": "Use a shorter rotor."
+      }
+    ],
+    "bonus": {
+      "metric": "rotor_diameter_m",
+      "max": 1.3
+    },
+    "metrics": [
+      {
+        "metric": "thrust_N",
+        "label": "Thrust",
+        "unit": "N",
+        "digits": 2
+      },
+      {
+        "metric": "thrust_to_weight",
+        "label": "Thrust compared with weight",
+        "unit": "times",
+        "digits": 2
+      },
+      {
+        "metric": "tip_speed_m_per_s",
+        "label": "Blade tip speed",
+        "unit": "m/s",
+        "digits": 0
+      },
+      {
+        "metric": "tip_mach",
+        "label": "Blade tip Mach number",
+        "unit": "",
+        "digits": 2
+      }
+    ],
+    "controls": [
+      {
+        "param": "rotor_diameter_m",
+        "label": "Rotor width",
+        "min": 0.6,
+        "max": 1.8,
+        "step": 0.05,
+        "unit": "m"
+      },
+      {
+        "param": "rpm",
+        "label": "Spin speed",
+        "min": 500,
+        "max": 3500,
+        "step": 10,
+        "unit": "rpm"
+      }
+    ],
+    "starter": {
+      "rotor_diameter_m": 1.0,
+      "rpm": 1500,
+      "mass_kg": 1.8,
+      "thrust_coefficient": 0.007
+    },
+    "docs": {
+      "formulas": "tip speed V = pi x D x rpm / 60\nMach = V / 233\nthrust = C_T x 0.017 x A x V^2   (A = area of both rotor discs)\nweight = mass x 3.71",
+      "limits": "Inspired by NASA's Ingenuity (about 1.8 kg, two 1.21 m rotors). Air density and speed of sound are approximate Mars values; the thrust coefficient is a puzzle value. Blade shape, interference between rotors, wind and control are ignored.",
+      "view": "A drone with two rotors drawn to the width you chose. It lifts off in the drawing only when every check passes. Spin speed on screen is slowed.",
+      "code": "Define a variable named lift."
+    }
+  },
+  {
     "id": "bracket-stiffness",
     "title": "Stiffen the bracket",
     "topic": "Structures",
@@ -548,7 +644,7 @@
     "id": "voyager-call",
     "title": "Phone home from Voyager's distance",
     "topic": "Deep space",
-    "level": "Intermediate",
+    "level": "Advanced",
     "kind": "link",
     "module": "space",
     "model": "RadioLink",
@@ -640,6 +736,102 @@
       "limits": "Inspired by Voyager 1, which has a 3.7 m dish, transmits near 8.4 GHz at 160 bit/s and was about 173 AU away in November 2026. Power, noise, efficiency and the ground dish are puzzle values. Perfect pointing and no atmospheric or coding losses, so real rates are lower.",
       "view": "Probe dish and ground dish in proportion to each other. The distance between them is not to scale.",
       "code": "Define a variable named link."
+    }
+  },
+  {
+    "id": "mars-hover",
+    "title": "Stay airborne on Mars",
+    "topic": "Drones",
+    "level": "Advanced",
+    "kind": "hover",
+    "module": "drones",
+    "model": "Hover",
+    "summary": "Trade rotor size against battery weight to hover longer.",
+    "simple": "A bigger battery stores more energy but is heavier. Bigger rotors use less power but are also heavier. Balance them so the drone stays up long enough.",
+    "goal": "Hover for at least 420 seconds with a total mass of 2.2 kg or less and rotors of 1.5 m or less. Bonus: 1.9 kg or less.",
+    "fixed": {
+      "body_mass_kg": 1.2,
+      "rotor_kg_per_m2": 0.2,
+      "battery_Wh_per_kg": 150,
+      "usable_fraction": 0.35,
+      "figure_of_merit": 0.5
+    },
+    "rules": [
+      {
+        "metric": "flight_time_s",
+        "min": 420,
+        "label": "Hover time is 420 seconds or more",
+        "hint": "Wider rotors cut power. A little more battery adds energy."
+      },
+      {
+        "metric": "total_mass_kg",
+        "max": 2.2,
+        "label": "Total mass is 2.2 kg or less",
+        "hint": "Use less battery or smaller rotors."
+      },
+      {
+        "metric": "rotor_diameter_m",
+        "max": 1.5,
+        "label": "Rotor is 1.5 m wide or less",
+        "hint": "Use a shorter rotor."
+      }
+    ],
+    "bonus": {
+      "metric": "total_mass_kg",
+      "max": 1.9
+    },
+    "metrics": [
+      {
+        "metric": "flight_time_s",
+        "label": "Hover time",
+        "unit": "s",
+        "digits": 0
+      },
+      {
+        "metric": "hover_power_W",
+        "label": "Power while hovering",
+        "unit": "W",
+        "digits": 0
+      },
+      {
+        "metric": "total_mass_kg",
+        "label": "Total mass",
+        "unit": "kg",
+        "digits": 2
+      }
+    ],
+    "controls": [
+      {
+        "param": "rotor_diameter_m",
+        "label": "Rotor width",
+        "min": 0.6,
+        "max": 1.8,
+        "step": 0.05,
+        "unit": "m"
+      },
+      {
+        "param": "battery_kg",
+        "label": "Battery mass",
+        "min": 0.05,
+        "max": 0.8,
+        "step": 0.01,
+        "unit": "kg"
+      }
+    ],
+    "starter": {
+      "rotor_diameter_m": 0.8,
+      "battery_kg": 0.2,
+      "body_mass_kg": 1.2,
+      "rotor_kg_per_m2": 0.2,
+      "battery_Wh_per_kg": 150,
+      "usable_fraction": 0.35,
+      "figure_of_merit": 0.5
+    },
+    "docs": {
+      "formulas": "A = area of both rotor discs\nmass = body + battery + 0.2 x A\nweight T = mass x 3.71\npower = T^1.5 / sqrt(2 x 0.017 x A) / figure of merit\nhover time = battery x 150 x 0.35 x 3600 / power",
+      "limits": "Momentum theory for steady hover. Body mass, rotor mass per area, battery energy, usable share and figure of merit are puzzle values. Heating, take-off, landing, interference between rotors and the speed of sound are ignored.",
+      "view": "A hovering drone with rotors and battery drawn in proportion to your choices.",
+      "code": "Define a variable named hover."
     }
   }
 ]

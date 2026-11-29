@@ -5,6 +5,7 @@ const FILES = [
   "solvers/beam.py",
   "solvers/rover.py",
   "solvers/space.py",
+  "solvers/drones.py",
   "solvers/challenge.py",
   "materials/materials.yaml",
   "challenges/challenges.json",
@@ -35,8 +36,8 @@ ready.then(
 onmessage = async ({ data }) => {
   try {
     const challenge = await ready;
-    postMessage({ type: "result", ...JSON.parse(challenge.run(data.code, data.id)) });
+    postMessage({ type: "result", id: data.id, ...JSON.parse(challenge.run(data.code, data.id)) });
   } catch (error) {
-    postMessage({ type: "result", ok: false, error: String(error), output: "" });
+    postMessage({ type: "result", id: data.id, ok: false, error: String(error), output: "" });
   }
 };

@@ -61,3 +61,14 @@
 - The header collapses to a menu button when its contents don't fit, whatever the language.
 - Malay and Japanese cover menus, home page and sign-in (privacy notice in Malay only). Other pages stay English without a banner.
 - The learning matrix lists ideas by field. It is a learning aid, unrelated to security frameworks.
+
+## 2026-11-29: sixth web release
+- Admin is protected by one key (`ADMIN_KEY`), matching the brief's simple API key rule, with a short lock after five wrong keys. It logs requests for review, which goes beyond the brief's "no security features" rule at the owner's request.
+- The ledger is append-only, hash-chained and idempotent. It gives tamper evidence, not non-repudiation. Leads and service states are rebuilt from it.
+- Contact details are refused in admin fields. Website enquiries are not sent to the server.
+- Request logs hold no IP addresses, query strings, keys or bodies.
+- Checks the starter design already passes are labelled Keep; the others Goal.
+- Drone models use approximate Mars air values and puzzle values for thrust coefficient, figure of merit, masses and battery energy.
+- Sound is generated in the browser and off by default. Particles, confetti and motion respect settings and reduced-motion.
+- Statistics count only runs the visitor starts.
+- News covers this project only; no outside feeds.

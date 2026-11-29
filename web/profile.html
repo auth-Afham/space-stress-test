@@ -24,6 +24,7 @@
     <p class="muted">Demo account. Everything here is stored in this browser only.</p>
     <div class="segmented switcher" id="views" role="tablist" aria-label="Profile views">
       <button type="button" role="tab" data-pane="progress"><i data-icon="chart"></i>Progress</button>
+      <button type="button" role="tab" data-pane="stats"><i data-icon="pulse"></i>Stats</button>
       <button type="button" role="tab" data-pane="customise"><i data-icon="sliders"></i>Customise</button>
       <button type="button" role="tab" data-pane="saved"><i data-icon="code"></i>My code</button>
       <button type="button" role="tab" data-pane="share"><i data-icon="star"></i>Share card</button>
@@ -36,6 +37,8 @@
       <p id="summary" aria-live="polite">Loading…</p>
       <ul class="stack" id="progress-list"></ul>
     </section>
+
+    <section id="stats" class="stack" role="tabpanel" aria-label="Statistics" hidden></section>
 
     <section id="customise" class="card" role="tabpanel" aria-label="Customise" hidden>
       <form id="customise-form" class="form">

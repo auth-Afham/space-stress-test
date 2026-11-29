@@ -2,7 +2,7 @@
 
 Private. A planned stress-testing service for space hardware designs (no rockets). See [SPEC.md](SPEC.md).
 
-**Status:** a website with ten in-browser challenges, demo accounts and a simulated checkout, and the report explainer. There is no meshing or finite element solver yet, so this cannot analyse an uploaded design.
+**Status:** a website with twelve in-browser challenges, demo accounts and a simulated checkout, and the report explainer. There is no meshing or finite element solver yet, so this cannot analyse an uploaded design.
 
 ## Website
 
@@ -43,6 +43,20 @@ uv run uvicorn api.main:app --reload    # docs at http://127.0.0.1:8000/docs
 Set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`), then use `--llm` or `"use_llm": true`. This sends the report facts and your question to Google, so don't use it on designs you can't share.
 
 The example report holds invented test values. It is not a solver result.
+
+## Admin page
+
+```powershell
+$env:ADMIN_KEY = "choose-at-least-12-characters"
+uv run uvicorn api.main:app --reload
+```
+
+Open <http://127.0.0.1:8000/admin.html>. The ledger, leads, service states and request log are kept in
+`private/admin.db`, which git ignores, so back it up yourself. One shared key can't show who did
+something, and the ledger only detects casual tampering: keep a copy of its latest hash elsewhere.
+Don't expose the admin page on a network without HTTPS.
+
+Easter eggs are listed in `docs/EASTER_EGGS.md`.
 
 ## Code reading tracker
 

@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from solvers.beam import Beam, OutOfRange, materials
+from solvers.drones import Hover, Lift
 from solvers.rover import Rover
 from solvers.space import Orbit, RadioLink, SolarArray, Telescope
 
@@ -25,6 +26,8 @@ MODELS = {
     "power": SolarArray,
     "telescope": Telescope,
     "link": RadioLink,
+    "lift": Lift,
+    "hover": Hover,
 }
 MAX_OUTPUT_CHARS = 4000
 
@@ -164,7 +167,7 @@ def evaluate_listed(design: object, challenge: dict) -> dict:
         spec = next((m for m in challenge["metrics"] if m["metric"] == metric), None)
         if spec is None:
             return f"{values[metric]:g}"
-        return f"{values[metric]:,.{spec['digits']}f} {spec['unit']}"
+        return f"{values[metric]:,.{spec['digits']}f} {spec['unit']}".strip()
 
     return {
         "results": results,
@@ -180,6 +183,22 @@ def evaluate_listed(design: object, challenge: dict) -> dict:
 EVALUATORS = {"beam": evaluate_beam, "rover": evaluate_rover}
 
 
+def assess(design: object, challenge: dict) -> dict:
+    """The checks, results and metrics for one design."""
+    kind = challenge["kind"]
+    if kind in EVALUATORS:
+        return EVALUATORS[kind](design, challenge["rules"])
+    return evaluate_listed(design, challenge)
+
+
+@lru_cache(maxsize=None)
+def passing_at_start(challenge_id: str) -> tuple[bool, ...]:
+    """Which checks the untouched starter design already meets: the rules to keep while fixing the rest."""
+    challenge = challenges()[challenge_id]
+    starter = MODELS[challenge["kind"]](**challenge["starter"])
+    return tuple(item["passed"] for item in assess(starter, challenge)["checks"])
+
+
 def evaluate(design: object, challenge_id: str = DEFAULT_CHALLENGE) -> dict:
     """Check one design against a challenge. Raises OutOfRange."""
     challenge = challenges()[challenge_id]
@@ -187,10 +206,9 @@ def evaluate(design: object, challenge_id: str = DEFAULT_CHALLENGE) -> dict:
     for name, required in challenge["fixed"].items():
         if getattr(design, name) != required:
             raise OutOfRange(f"this challenge fixes {name} at {required:g}")
-    if kind in EVALUATORS:
-        report = EVALUATORS[kind](design, challenge["rules"])
-    else:
-        report = evaluate_listed(design, challenge)
+    report = assess(design, challenge)
+    for item, kept in zip(report["checks"], passing_at_start(challenge_id)):
+        item["keep"] = kept
     passed = all(item["passed"] for item in report["checks"])
     params = asdict(design)
     bonus = challenge["bonus"]

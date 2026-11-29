@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin | Space Stress Test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/admin.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main class="broad">
+    <h1><i data-icon="lock"></i>Owner's admin</h1>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <section id="gate" class="card narrow-card">
+      <p>For the site owner. The server checks the key; start it with <code>ADMIN_KEY</code> set (12 characters or more).</p>
+      <form id="sign-in" class="form">
+        <label>Admin key<input type="password" name="key" autocomplete="current-password" required></label>
+        <button type="submit" class="primary">Open admin</button>
+      </form>
+    </section>
+
+    <div id="desk" hidden>
+      <div class="actions">
+        <div class="segmented" id="views" role="tablist" aria-label="Admin views">
+          <button type="button" role="tab" data-pane="overview"><i data-icon="chart"></i>Overview</button>
+          <button type="button" role="tab" data-pane="ledger"><i data-icon="book"></i>Ledger</button>
+          <button type="button" role="tab" data-pane="leads"><i data-icon="user"></i>Leads</button>
+          <button type="button" role="tab" data-pane="services"><i data-icon="server"></i>Services</button>
+          <button type="button" role="tab" data-pane="logs"><i data-icon="file"></i>Logs</button>
+          <button type="button" role="tab" data-pane="flows"><i data-icon="map"></i>Flows</button>
+          <button type="button" role="tab" data-pane="eggs"><i data-icon="star"></i>Easter eggs</button>
+        </div>
+        <button type="button" id="leave"><i data-icon="logout"></i>Lock</button>
+      </div>
+      <p id="message" role="status" class="muted"></p>
+
+      <section id="overview" class="stack" role="tabpanel" aria-label="Overview"></section>
+
+      <section id="ledger" role="tabpanel" aria-label="Ledger" hidden>
+        <form id="note" class="form card">
+          <label>New note<textarea name="text" rows="2" maxlength="500" required></textarea></label>
+          <label>Corrects entry number (optional)<input type="number" name="corrects" min="1"></label>
+          <div class="actions">
+            <button type="submit" class="primary">Add to ledger</button>
+            <button type="button" id="resend" disabled>Send the last request again</button>
+          </div>
+          <p class="muted">Entries can't be edited. Add a correction instead. Each request carries an idempotency key, so sending it twice records it once. Don't enter personal data.</p>
+        </form>
+        <p id="chain" class="card"></p>
+        <label class="search">Search entries<input type="search" id="ledger-search"></label>
+        <div class="card scroll" id="entries"></div>
+      </section>
+
+      <section id="leads" role="tabpanel" aria-label="Leads" hidden>
+        <form id="lead" class="form card">
+          <label>Organisation (no personal details)<input type="text" name="organisation" minlength="2" maxlength="60" required></label>
+          <label>Source<select name="source"><option>website</option><option>event</option><option>referral</option><option>other</option></select></label>
+          <button type="submit" class="primary">Create tracking number</button>
+          <p class="muted">Website enquiries stay in each visitor's browser and don't arrive here. Add leads you want to track.</p>
+        </form>
+        <div class="actions">
+          <label class="search">Search<input type="search" id="lead-search"></label>
+          <label>Status <select id="lead-filter"><option value="">All</option><option>new</option><option>contacted</option><option>quoted</option><option>won</option><option>lost</option></select></label>
+        </div>
+        <ul class="stack" id="lead-list"></ul>
+      </section>
+
+      <section id="services" role="tabpanel" aria-label="Services" hidden>
+        <p>These cloud services are <strong>simulated</strong>. What you set here appears on the public <a href="/status.html">status page</a>.</p>
+        <ul class="stack" id="service-list"></ul>
+      </section>
+
+      <section id="logs" role="tabpanel" aria-label="Logs" hidden>
+        <div class="actions">
+          <label class="check"><input type="checkbox" id="errors-only"><span>Errors only</span></label>
+          <label class="search">Search path<input type="search" id="log-search"></label>
+          <button type="button" id="refresh"><i data-icon="reset"></i>Refresh</button>
+        </div>
+        <p class="muted">API calls and failed requests, without addresses, query strings or keys. The newest 2000 are kept.</p>
+        <div class="card scroll" id="requests"></div>
+      </section>
+
+      <section id="flows" class="stack" role="tabpanel" aria-label="Flows" hidden></section>
+      <section id="eggs" class="card scroll" role="tabpanel" aria-label="Easter eggs" hidden></section>
+    </div>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>

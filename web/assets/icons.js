@@ -40,6 +40,16 @@ const PATHS = {
   logout: '<path d="M14 4H5v16h9M10 12h10m-3.500-4 4 4-4 4"/>',
   satellite: '<path d="m9 9 6 6M7 3l4 4-4 4-4-4 4-4Zm10 10 4 4-4 4-4-4 4-4ZM12 12l4-4M5 15a4 4 0 0 0 4 4"/>',
   telescope: '<path d="m3 12 13-6 3 6-13 5-3-5Zm8 3-3 6m3-6 4 6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100"/>',
+  sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M19 5l-1.800 1.800M6.800 17.200 5 19"/>',
+  moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  music: '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>',
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2V5Zm13 4h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  forward: '<path d="m9 5 7 7-7 7"/>',
+  drone: '<path d="M3 6h7M14 6h7M6.500 6v3M17.500 6v3M6.500 9h11M9 9v4h6V9M9 13l-3 5M15 13l3 5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   rover: '<path d="M5 14V9h10l4 5H5Z"/><circle cx="8" cy="17" r="2.500"/><circle cx="16" cy="17" r="2.500"/><path d="M8 9V5h3"/>',
 };
 

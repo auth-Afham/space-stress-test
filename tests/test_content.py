@@ -59,7 +59,7 @@ def test_every_challenge_has_a_picture() -> None:
 def test_stated_challenge_count_is_right(name: str) -> None:
     text = (WEB / name).read_text(encoding="utf-8")
     count = len(challenges())
-    words = {10: "Ten"}
+    words = {10: "Ten", 12: "Twelve"}
     stated = re.findall(r"(\d+) (?:challenges|cabaran)|チャレンジ(\d+)種", text)
     assert all(int(a or b) == count for a, b in stated)
     assert stated or f"{words.get(count, count)} challenges" in text
@@ -69,3 +69,19 @@ def test_checkout_never_asks_for_payment_secrets() -> None:
     sources = [(WEB / "checkout.html"), (WEB / "assets" / "checkout.js")]
     text = " ".join(path.read_text(encoding="utf-8") for path in sources)
     assert not re.search(r'type: ?"password"|type="password"|cc-number|cardnumber|\bcvv\b', text, re.IGNORECASE)
+
+
+def test_easter_egg_guide_matches_the_developer_notes() -> None:
+    code = (WEB / "assets" / "eggs.js").read_text(encoding="utf-8")
+    notes = (WEB.parent / "docs" / "EASTER_EGGS.md").read_text(encoding="utf-8")
+    guide = re.findall(r'\{ name: "([^"]+)", how: "([^"]+)", where: "([^"]+)", difficulty: "([^"]+)" \}', code)
+    assert len(guide) >= 5
+    for row in guide:
+        assert "| " + " | ".join(row) + " |" in notes, row
+
+
+def test_news_is_newest_first_and_complete() -> None:
+    news = json.loads((WEB / "data" / "news.json").read_text(encoding="utf-8"))
+    dates = [entry["date"] for entry in news]
+    assert dates == sorted(dates, reverse=True)
+    assert all(entry["title"] and entry["items"] for entry in news)

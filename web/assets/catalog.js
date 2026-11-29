@@ -21,6 +21,18 @@ export function write(key, value) {
   }
 }
 
+export const LEVELS = ["Beginner", "Starter", "Intermediate", "Advanced"];
+export const TOPIC_ICONS = { Structures: "cube", Rovers: "rover", Satellites: "satellite", Telescopes: "telescope", "Deep space": "satellite", Drones: "drone" };
+
+// "Solved with bonus", "Solved", "In progress" or "Not started".
+export function statusOf(id) {
+  const solved = read(`solved:${id}`);
+  if (solved === "bonus") return "Solved with bonus";
+  if (solved === "passed") return "Solved";
+  const started = read(`code:${id}`) ?? (id === "bracket-stiffness" ? read("challenge-1-code") : null);
+  return started === null ? "Not started" : "In progress";
+}
+
 export const codeKey = (id) => `code:${id}`;
 export const solvedKey = (id) => `solved:${id}`; // "passed" or "bonus"
 

@@ -1,5 +1,5 @@
 // Everything this site keeps in the browser, for download and deletion.
-const OWN_KEY = /^(code:|solved:|challenge-1-code$|layout-mode$|language$|tv-mode$|accounts$|session$|matrix$)/;
+const OWN_KEY = /^(code:|solved:|challenge-1-code$|layout-mode$|language$|tv-mode$|accounts$|session$|matrix$|settings$|activity$)/;
 
 export function ownKeys() {
   try {

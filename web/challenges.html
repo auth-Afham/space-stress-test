@@ -18,8 +18,23 @@
       <figcaption>Photo: NASA/JPL-Caltech/MSSS</figcaption>
     </figure>
     <p class="muted" id="progress">Your progress is saved in this browser only.</p>
-    <div class="segmented switcher" id="topics" role="tablist" aria-label="Topic"></div>
-    <ul class="stack" id="list" role="tabpanel"><li>Loading challenges…</li></ul>
+    <form class="filters card" id="filters" role="search">
+      <label class="wide">Search<input type="search" name="q" placeholder="Title, topic or idea"></label>
+      <label>Level<select name="level"><option value="">All levels</option></select></label>
+      <label>Topic<select name="topic"><option value="">All topics</option></select></label>
+      <label>Status<select name="status">
+        <option value="">Any status</option><option>Not started</option><option>In progress</option><option>Solved</option><option>Solved with bonus</option>
+      </select></label>
+      <label>Sort<select name="sort">
+        <option value="easy">Easiest first</option><option value="hard">Hardest first</option><option value="title">Title A to Z</option>
+      </select></label>
+      <label>Group by<select name="group">
+        <option value="level">Level</option><option value="topic">Topic</option><option value="none">No groups</option>
+      </select></label>
+      <button type="reset">Clear filters</button>
+    </form>
+    <p id="count" role="status" class="muted"></p>
+    <div class="stack" id="list"><p>Loading challenges…</p></div>
   </main>
   <site-footer></site-footer>
 </body>

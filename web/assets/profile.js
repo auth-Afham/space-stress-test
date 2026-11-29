@@ -1,6 +1,8 @@
 // The signed-in demo profile: progress, customisation, saved code, share cards, plan and data.
 import { ACCENTS, AccountError, SHAPES, avatarNode, current, signInAddress, signOut, update } from "/assets/account.js";
-import { codeKey, element, loadChallenges, read, solvedKey } from "/assets/catalog.js";
+import { activity, streak } from "/assets/activity.js";
+import { LEVELS, codeKey, element, loadChallenges, read, solvedKey } from "/assets/catalog.js";
+import { activityGrid, bars, tiles } from "/assets/charts.js";
 import { download, downloadData, eraseData } from "/assets/data.js";
 import { planName } from "/assets/plans-data.js";
 import { initSwitcher } from "/assets/tabs.js";
@@ -21,6 +23,8 @@ const CAPTIONS = {
   power: ["My satellite ran out of battery.", "The lights stayed on.", "Fully powered on very small panels."],
   telescope: ["Everything is still a bit blurry.", "My telescope sees clearly now.", "Sharp view, small mirror."],
   link: ["Hello? Can anyone hear me out there?", "My call home got through.", "Phoned home on a very small battery."],
+  lift: ["My Mars drone is still firmly on the ground.", "I flew on Mars. Briefly. Virtually.", "Airborne on Mars with small rotors."],
+  hover: ["My drone ran out of puff.", "My drone stayed up on Mars.", "Long hover, light drone."],
 };
 const STATE = ["NOT SOLVED YET", "SOLVED", "SOLVED WITH BONUS"];
 
@@ -102,6 +106,29 @@ function showSaved() {
     });
   $("#saved-list").replaceChildren(
     ...(rows.length ? rows : [element("li", "No saved code yet. Edit a challenge and it appears here.")]),
+  );
+}
+
+function showStats() {
+  const days = activity();
+  const runs = Object.values(days).reduce((sum, day) => sum + day.runs, 0);
+  const solved = challenges.filter((challenge) => level(challenge.id));
+  const group = (title, names, field) =>
+    bars(title, names.map((name) => {
+      const members = challenges.filter((challenge) => challenge[field] === name);
+      return [name, members.filter((challenge) => level(challenge.id)).length, members.length];
+    }));
+  $("#stats").replaceChildren(
+    tiles([
+      ["Runs", runs],
+      ["Solved", `${solved.length} of ${challenges.length}`],
+      ["With bonus", challenges.filter((challenge) => level(challenge.id) === 2).length],
+      ["Day streak", streak(days)],
+    ]),
+    activityGrid(days),
+    group("Solved, by level", LEVELS, "level"),
+    group("Solved, by topic", [...new Set(challenges.map((challenge) => challenge.topic))], "topic"),
+    element("p", "Counted from runs you start, in this browser, since this feature was added.", "muted"),
   );
 }
 
@@ -310,6 +337,7 @@ function refresh() {
   if (!current()) return;
   showHeader();
   showProgress();
+  showStats();
   showSaved();
   showPlan();
   drawCard();

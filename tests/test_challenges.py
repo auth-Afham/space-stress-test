@@ -9,6 +9,8 @@ from solvers.rover import Rover
 
 # id -> (changes that pass without the bonus or None, changes that earn the bonus)
 SOLUTIONS = {
+    "mars-lift": ({"rotor_diameter_m": 1.4, "rpm": 2100}, {"rotor_diameter_m": 1.3, "rpm": 2380}),
+    "mars-hover": ({"rotor_diameter_m": 1.2, "battery_kg": 0.35}, {"rotor_diameter_m": 1.0, "battery_kg": 0.37}),
     "ruler-bend": ({"height_mm": 4.5}, {"width_mm": 12, "height_mm": 5.5}),
     "park-satellite": ({"altitude_km": 35750}, {"altitude_km": 35800}),
     "solar-power": ({"area_m2": 0.12}, {"area_m2": 0.09}),

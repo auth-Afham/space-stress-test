@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings | Space Stress Test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/settings.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main class="narrow">
+    <h1><i data-icon="gear"></i>Settings</h1>
+    <p>Saved in this browser. No account needed. Name, picture and accent colour are in your <a href="/profile.html#customise">profile</a>.</p>
+    <p class="error" id="error" role="alert" hidden></p>
+    <form class="form" id="settings">
+      <fieldset class="card"><legend>Appearance</legend>
+        <label>Theme<select name="theme"><option value="system">Match this device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <label>Text size<select name="text"><option value="normal">Normal</option><option value="large">Large</option></select></label>
+        <label>TV layout<select name="tv"><option value="auto">Detect automatically</option><option value="on">Always on</option><option value="off">Always off</option></select></label>
+      </fieldset>
+      <fieldset class="card"><legend>Movement</legend>
+        <label>Animation<select name="motion"><option value="system">Match this device</option><option value="on">On</option><option value="off">Off</option></select></label>
+        <label class="check"><input type="checkbox" name="particles"><span>Drifting star particles</span></label>
+        <label class="check"><input type="checkbox" name="confetti"><span>Confetti for bonus passes</span></label>
+      </fieldset>
+      <fieldset class="card"><legend>Sound</legend>
+        <label>Background sound<select name="sound" id="sound"></select></label>
+        <label>Volume<input type="range" name="volume" min="0" max="1" step="0.05"></label>
+        <p class="muted" id="sound-note" role="status"></p>
+      </fieldset>
+      <fieldset class="card"><legend>Challenges</legend>
+        <label>Opening layout<select name="layout"><option value="split">Split view</option><option value="single">Single view</option></select></label>
+        <p class="muted">Narrow screens always use single view.</p>
+      </fieldset>
+      <button type="button" id="reset"><i data-icon="reset"></i>Reset all settings</button>
+      <p id="saved" role="status" class="muted"></p>
+    </form>
+    <p><a href="/login.html?tab=device">Download or delete your saved data</a></p>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>

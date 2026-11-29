@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-11-29",
+    "title": "Release 6: flight, sound and an owner's desk",
+    "items": ["Two Mars drone challenges", "Light and dark themes, sound, star particles and better 3D lighting", "Search, filters and grouping for challenges, and a picker on the challenge page", "Statistics charts, settings, this news page and an owner-only admin page", "A simulated Billplz payment flow"]
+  },
+  {
+    "date": "2026-11-29",
+    "title": "Release 5: space missions and demo accounts",
+    "items": ["Satellite, telescope, deep-space and beginner challenges", "Demo registration, profiles and simulated checkout", "Learning matrix, glossary and Japanese"]
+  },
+  {
+    "date": "2026-11-29",
+    "title": "Release 4: pictures and plain explanations",
+    "items": ["NASA photos and new drawings", "Refused designs explain why", "Compare two designs"]
+  },
+  {
+    "date": "2026-11-29",
+    "title": "Release 3: navigation and profiles",
+    "items": ["Shared header and footer", "Pricing plans, resources and easter eggs", "Automatic TV layout"]
+  },
+  {
+    "date": "2026-11-29",
+    "title": "Release 2: more challenges",
+    "items": ["A challenge list and a rover challenge", "Split and single views", "Status and support pages"]
+  },
+  {
+    "date": "2026-11-29",
+    "title": "Release 1: the first challenge",
+    "items": ["A cantilever challenge with Python in the browser and a 3D view"]
+  }
+]

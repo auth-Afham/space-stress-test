@@ -31,8 +31,8 @@ def test_every_page_is_in_the_navigation() -> None:
     layout = (WEB / "assets" / "layout.js").read_text(encoding="utf-8")
     linked = set(re.findall(r'page\("[^"]+", "\w+", "([^"]+)"\)', layout))
     pages = {"/" if p.name == "index.html" else f"/{p.name}" for p in WEB.glob("*.html")}
-    # Single challenges are reached from the list, and checkout from the pricing page.
-    assert linked == pages - {"/challenge.html", "/checkout.html"}
+    # Single challenges are reached from the list, checkout from pricing, and admin by its owner.
+    assert linked == pages - {"/challenge.html", "/checkout.html", "/admin.html"}
 
 
 def test_every_icon_used_is_defined() -> None:

@@ -22,7 +22,16 @@
   <main>
     <div class="challenge-bar">
       <a class="back" href="/challenges.html"><i data-icon="back"></i>Challenges</a>
-      <h1 id="title">Loading challenge…</h1>
+      <div class="picker">
+        <button type="button" class="icon-button" id="previous" aria-label="Previous challenge" title="Previous challenge" disabled><i data-icon="back"></i></button>
+        <h1><button type="button" id="pick" aria-expanded="false" aria-controls="picker-panel" title="Choose another challenge" disabled><span id="title">Loading challenge…</span><i data-icon="down"></i></button></h1>
+        <button type="button" class="icon-button" id="next" aria-label="Next challenge" title="Next challenge" disabled><i data-icon="forward"></i></button>
+        <div class="picker-panel card" id="picker-panel" hidden>
+          <input type="search" id="picker-search" placeholder="Search challenges" aria-label="Search challenges">
+          <div id="picker-list"></div>
+          <p><a href="/challenges.html">Open the full list with filters</a></p>
+        </div>
+      </div>
       <span id="verdict" class="badge" role="status" hidden></span>
       <span class="spacer"></span>
       <span id="status" class="muted" role="status">Loading Python…</span>
@@ -63,7 +72,10 @@
           <p id="view-status" role="status">Loading the 3D view…</p>
           <div id="view-message" role="status" hidden><i data-icon="warning"></i><strong>No 3D shape to show</strong><span id="view-reason"></span></div>
         </div>
-        <label id="vibrate-label" hidden><input type="checkbox" id="vibrate"> Animate first mode (slowed, not to scale)</label>
+        <div class="actions">
+          <label class="check" id="vibrate-label" hidden><input type="checkbox" id="vibrate"><span>Animate first mode (slowed, not to scale)</span></label>
+          <label class="check"><input type="checkbox" id="daylight"><span>Moving sunlight</span></label>
+        </div>
         <p class="muted" id="view-note">Run your code to draw the design.</p>
       </section>
 

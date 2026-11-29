@@ -1,6 +1,8 @@
 // Shared header and footer. Both are built from the same list, so their contents always match.
+import { setSetting, settings } from "/assets/prefs.js";
 import "/assets/tv.js";
 import "/assets/eggs.js";
+import { TRACKS, syncSound } from "/assets/audio.js";
 import { ACCENTS, avatarNode, current } from "/assets/account.js";
 import { LANGUAGES, language, setLanguage, t, translatePage } from "/assets/i18n.js";
 import { drawIcons, icon } from "/assets/icons.js";
@@ -37,6 +39,7 @@ const NAV = [
     icon: "info",
     items: [
       page("About", "info", "/about.html"),
+      page("News", "news", "/news.html"),
       page("Privacy", "shield", "/privacy.html"),
       page("Terms", "file", "/terms.html"),
     ],
@@ -45,6 +48,8 @@ const NAV = [
 // The last entry depends on whether someone is signed in.
 const SIGN_IN = page("Sign in", "user", "/login.html");
 const PROFILE = page("Profile", "user", "/profile.html");
+const SETTINGS = page("Settings", "gear", "/settings.html");
+const THEMES = [["system", "monitor", "Match device"], ["light", "sun", "Light"], ["dark", "moon", "Dark"]];
 
 const path = location.pathname === "/index.html" ? "/" : location.pathname;
 // Pages that belong under another menu entry.
@@ -100,6 +105,30 @@ function fillAccount(root) {
   }
 }
 
+// Theme and sound, one tap away; everything else is on the settings page.
+function displayChoices() {
+  const themes = THEMES.map(
+    ([id, name, text]) =>
+      `<button type="button" data-theme-choice="${id}">${icon(name)}<span>${t(`theme.${id}`, text)}</span></button>`,
+  ).join("");
+  const tracks = TRACKS.map((track) => `<option value="${track.id}">${track.name}</option>`).join("");
+  return `<p>${t("display.theme", "Theme")}</p>${themes}
+    <label class="sound">${icon("music")}<span>${t("display.sound", "Sound")}</span><select data-sound>${tracks}</select></label>
+    ${link(SETTINGS)}`;
+}
+
+const displayMenu = () =>
+  dropdown("display", `${icon("gear")}<span class="sr">${t("nav.settings", "Settings")}</span>${icon("down")}`, displayChoices());
+
+// Show the saved theme and sound on every copy of the controls.
+function showChoices() {
+  const { theme, sound } = settings();
+  for (const button of document.querySelectorAll("[data-theme-choice]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+  }
+  for (const select of document.querySelectorAll("[data-sound]")) select.value = sound;
+}
+
 function header() {
   const entry = (item) => {
     if (!item.items) return `<li>${link(item, false)}</li>`;
@@ -112,9 +141,9 @@ function header() {
   return `<header class="topbar">
     ${brand()}
     <nav class="primary" aria-label="Main"><ul>${NAV.map(entry).join("")}</ul></nav>
-    <div class="extras">${demo()}${languageMenu()}<span data-account></span>
+    <div class="extras">${demo()}${displayMenu()}${languageMenu()}<span data-account></span>
       ${dropdown("burger", `${icon("menu")}<span class="sr">${t("nav.menu", "Menu")}</span>`,
-        `${everything}<p>${t("nav.language", "Language")}</p>${languageChoices()}<p>${demo()}</p>`)}
+        `${everything}${displayChoices()}<p>${t("nav.language", "Language")}</p>${languageChoices()}<p>${demo()}</p>`)}
     </div>
   </header>`;
 }
@@ -132,7 +161,7 @@ function footer() {
         ${columns}
       </nav>
     </div>
-    <div class="baseline">${languageMenu()}</div>
+    <div class="baseline">${displayMenu()}${languageMenu()}</div>
   </footer>`;
 }
 
@@ -160,6 +189,7 @@ class SiteHeader extends HTMLElement {
   render() {
     this.innerHTML = header();
     fillAccount(this);
+    showChoices();
     fit(this.firstElementChild);
   }
 }
@@ -173,6 +203,7 @@ class SiteFooter extends HTMLElement {
   render() {
     this.innerHTML = footer();
     fillAccount(this);
+    showChoices();
   }
 }
 
@@ -201,8 +232,16 @@ document.addEventListener(
 document.addEventListener("click", (event) => {
   const choice = event.target.closest("button[data-language]");
   if (choice) setLanguage(choice.dataset.language);
+  const theme = event.target.closest("button[data-theme-choice]");
+  if (theme) setSetting("theme", theme.dataset.themeChoice);
   for (const menu of openMenus()) if (!menu.contains(event.target)) menu.open = false;
 });
+document.addEventListener("change", (event) => {
+  if (!event.target.matches("[data-sound]")) return;
+  setSetting("sound", event.target.value);
+  syncSound();
+});
+addEventListener("settings-changed", showChoices);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   for (const menu of openMenus()) {

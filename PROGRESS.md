@@ -65,3 +65,12 @@
 **Not done:** real accounts or payments, bot management, reviews, careers, full translation, public hosting.
 
 **Not tested:** a real television, other browsers, real phones, screen readers. Malay and Japanese text has not been checked by fluent readers.
+
+## 2026-11-29: sixth web release
+**Done**
+- Two Mars drone challenges, themes, sound, particles, improved 3D lighting.
+- List search, filters and groups; challenge picker; statistics; settings; news; admin; Billplz-style demo.
+
+**Not done:** reviews and careers pages, real accounts and payments, public hosting, automatic tests on push.
+
+**Not tested:** a real television, other browsers, real phones, screen readers. Sound was checked for starting and stopping, not listened to.

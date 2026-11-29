@@ -1,6 +1,8 @@
-import { codeKey, element, loadChallenges, read, solvedKey, write } from "/assets/catalog.js";
+import { recordRun } from "/assets/activity.js";
+import { LEVELS, codeKey, element, loadChallenges, read, solvedKey, statusOf, write } from "/assets/catalog.js";
 import { DOCS } from "/assets/docs.js";
 import { icon } from "/assets/icons.js";
+import { confetti } from "/assets/particles.js";
 import { enableArrowKeys, selectTab } from "/assets/tabs.js";
 
 const RUN_LIMIT_MS = 10000;
@@ -27,7 +29,9 @@ let rerun = false;
 let timer;
 let view = null;
 let last = null; // the latest reply from the checker
-let drawn = false; // whether the opening run has happened
+let drawn = false; // whether this challenge's opening run has happened
+let all = []; // every challenge
+let counting = false; // whether the visitor asked for the current run (opening runs aren't counted)
 let pinned = null; // design A, kept for comparison
 let loadTimers = [];
 let loadProblem = false; // the message on screen is about loading Python
@@ -85,7 +89,7 @@ function setBusy(value) {
 function firstRun() {
   if (drawn || !ready || !challenge) return;
   drawn = true;
-  run();
+  run(false);
 }
 
 function stopLoadTimers() {
@@ -131,10 +135,11 @@ function startWorker() {
       clearTimeout(timer);
       setBusy(false);
       status.textContent = "Ready";
-      render(data);
+      // A reply for a challenge the visitor has since left is dropped.
+      if (data.id === challenge.id) render(data);
       if (rerun) {
         rerun = false;
-        run();
+        run(data.id === challenge.id);
       }
     }
   };
@@ -148,12 +153,13 @@ function stop(message) {
   startWorker();
 }
 
-function run() {
+function run(byVisitor = true) {
   if (!ready || !challenge) return;
   if (busy) {
     rerun = true;
     return;
   }
+  counting = byVisitor;
   setBusy(true);
   status.textContent = "Running…";
   timer = setTimeout(
@@ -243,11 +249,16 @@ function render(reply) {
   const { report } = reply;
   const text = report.passed ? (report.bonus ? "PASS with bonus" : "PASS") : "FAIL";
   setVerdict(text, report.passed);
+  const goals = report.checks.filter((check) => !check.keep).length;
+  const rules = report.checks.length - goals;
+  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
   results.replaceChildren(
     element("p", text, `verdict ${report.passed ? "pass" : "fail"}`),
+    element("p", `${plural(goals, "goal")} to reach` + (rules ? `, ${plural(rules, "rule")} to keep (the starter design already meets ${rules === 1 ? "it" : "them"}).` : "."), "muted"),
     table(
       report.checks.map((check) => [
         [check.passed ? "✔ Pass" : "✘ Fail", check.passed ? "pass" : "fail"],
+        [check.keep ? "Keep" : "Goal", "kind"],
         [check.label],
         [check.value],
       ]),
@@ -255,6 +266,8 @@ function render(reply) {
     table(report.metrics.map(([label, value]) => [[label], [value]])),
     ...report.notes.map((note) => element("p", note, "muted")),
   );
+  if (counting) recordRun(report.passed);
+  if (report.bonus && read(solvedKey(challenge.id)) !== "bonus") confetti();
   if (report.passed && read(solvedKey(challenge.id)) !== "bonus") {
     write(solvedKey(challenge.id), report.bonus ? "bonus" : "passed");
   }
@@ -420,6 +433,7 @@ $("#unpin").addEventListener("click", () => {
   compare();
 });
 $("#vibrate").addEventListener("change", (event) => view?.setVibrate(event.target.checked));
+$("#daylight").addEventListener("change", (event) => view?.setDaylight(event.target.checked));
 
 /* ---------- Start ---------- */
 
@@ -429,17 +443,95 @@ function paragraph(title, text, tag = "p") {
   return block;
 }
 
-async function start() {
-  drawPanels();
-  startWorker();
-  const all = await loadChallenges();
-  const asked = new URLSearchParams(location.search).get("id") ?? all[0].id;
-  challenge = all.find((item) => item.id === asked);
-  if (!challenge) {
+/* ---------- Choosing a challenge ---------- */
+
+const panel = $("#picker-panel");
+const pickButton = $("#pick");
+
+function openPicker(open) {
+  panel.hidden = !open;
+  pickButton.setAttribute("aria-expanded", String(open));
+  if (open) {
+    $("#picker-search").value = "";
+    listChoices("");
+    $("#picker-search").focus();
+  }
+}
+
+function listChoices(query) {
+  const wanted = query.trim().toLowerCase();
+  const groups = LEVELS.map((level) => {
+    const found = all.filter((item) => item.level === level && `${item.title} ${item.topic} ${item.level}`.toLowerCase().includes(wanted));
+    if (!found.length) return null;
+    const group = element("div");
+    group.append(element("p", level, "muted"));
+    for (const item of found) {
+      const choice = element("button", "", "choice");
+      choice.type = "button";
+      choice.dataset.id = item.id;
+      if (item.id === challenge?.id) choice.setAttribute("aria-current", "true");
+      const done = statusOf(item.id);
+      choice.append(element("span", item.title), element("small", done.startsWith("Solved") ? (done === "Solved" ? "✔" : "★") : item.topic));
+      choice.addEventListener("click", () => {
+        openPicker(false);
+        switchTo(item.id);
+        pickButton.focus();
+      });
+      group.append(choice);
+    }
+    return group;
+  }).filter(Boolean);
+  $("#picker-list").replaceChildren(...(groups.length ? groups : [element("p", "No challenge matches that search.")]));
+}
+
+pickButton.addEventListener("click", () => openPicker(panel.hidden));
+$("#picker-search").addEventListener("input", (event) => listChoices(event.target.value));
+document.addEventListener("click", (event) => {
+  if (!panel.hidden && !event.target.closest(".picker")) openPicker(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !panel.hidden) {
+    openPicker(false);
+    pickButton.focus();
+  }
+});
+
+function neighbour(step) {
+  const ordered = LEVELS.flatMap((level) => all.filter((item) => item.level === level));
+  const index = ordered.findIndex((item) => item.id === challenge?.id);
+  return ordered[(index + step + ordered.length) % ordered.length];
+}
+$("#previous").addEventListener("click", () => switchTo(neighbour(-1).id));
+$("#next").addEventListener("click", () => switchTo(neighbour(1).id));
+
+// Change challenge without reloading the page, so Python stays loaded.
+function switchTo(id) {
+  if (id === challenge?.id) return;
+  history.pushState(null, "", `/challenge.html?id=${encodeURIComponent(id)}`);
+  openChallenge(id);
+}
+addEventListener("popstate", () => openChallenge(new URLSearchParams(location.search).get("id") ?? all[0]?.id));
+
+function openChallenge(id) {
+  const found = all.find((item) => item.id === id);
+  if (!found) {
     $("#title").textContent = "Challenge not found";
-    status.textContent = "Pick one from the challenge list.";
+    status.textContent = "Pick one with the arrows or the title.";
     return;
   }
+  challenge = found;
+  last = null;
+  pinned = null;
+  drawn = false;
+  view?.clear();
+  if (!loadProblem) explain(null);
+  verdict.hidden = true;
+  verdict.textContent = "";
+  $("#output").hidden = true;
+  $("#answer").replaceChildren();
+  results.replaceChildren(element("p", "Run your code to see results.", "muted"));
+  compare();
+
   const docs = docsFor(challenge);
   document.title = `${challenge.title} | Space Stress Test`;
   $("#title").textContent = challenge.title;
@@ -449,20 +541,30 @@ async function start() {
   $("#docs").replaceChildren(
     paragraph("In simple words", challenge.simple),
     paragraph("Goal", challenge.goal),
+    paragraph("Goals and rules", "The starter design already meets some checks on purpose: they are rules to keep. Fix the goals without breaking them."),
     paragraph("Your code", docs.code),
     paragraph("Formulas", docs.formulas, "pre"),
     paragraph("Limits", docs.limits),
   );
   $("#view-note").textContent = docs.view;
   $("#vibrate-label").hidden = challenge.kind !== "beam";
+  $("#vibrate").checked = false;
+  view?.setVibrate(false);
   starter = starterCode(challenge);
   // Code saved by the first release used a different key.
   const earlier = challenge.id === "bracket-stiffness" ? read("challenge-1-code") : null;
   code.value = read(codeKey(challenge.id)) ?? earlier ?? starter;
   buildSliders();
-  $("#reset").disabled = false;
-  setBusy(false);
+  for (const button of ["#reset", "#pick", "#previous", "#next"]) $(button).disabled = false;
+  setBusy(busy);
   firstRun();
+}
+
+async function start() {
+  drawPanels();
+  startWorker();
+  all = await loadChallenges();
+  openChallenge(new URLSearchParams(location.search).get("id") ?? all[0].id);
 
   // The 3D view loads separately: the challenge still works without it.
   const slowView = setTimeout(() => {
@@ -474,6 +576,7 @@ async function start() {
       clearTimeout(slowView);
       $("#view-status").hidden = true;
       view.setVibrate($("#vibrate").checked);
+      view.setDaylight($("#daylight").checked);
       if (last?.ok) draw(last.report);
     })
     .catch((error) => {

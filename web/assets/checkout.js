@@ -9,6 +9,7 @@ const METHODS = [
   { id: "fpx", name: "FPX", detail: "Pick a bank, then approve on its page" },
   { id: "transfer", name: "Online banking transfer", detail: "Transfer to an account with a reference" },
   { id: "qr", name: "DuitNow QR", detail: "Scan a code with a banking app" },
+  { id: "billplz", name: "Billplz", detail: "Pay a bill on a payment gateway's page" },
 ];
 
 const params = new URLSearchParams(location.search);
@@ -155,7 +156,7 @@ function showMethods() {
     order.method = form.elements.method.value;
     order.bank = select.value;
     order.reference = newReference();
-    ({ fpx: showBank, transfer: showTransfer, qr: showCode })[order.method]();
+    ({ fpx: showBank, transfer: showTransfer, qr: showCode, billplz: showBill })[order.method]();
   });
   render(element("h2", `Amount: ${total()}`), form);
   sync();
@@ -250,6 +251,51 @@ function showCode() {
   };
   tick();
   timer = setInterval(tick, 1000);
+}
+
+// The shape of a hosted-bill gateway: create a bill, send the buyer to it, then learn the result
+// from a signed server-to-server callback. Everything here is acted out in the page.
+function showBill() {
+  steps(["Details", "Method", "Pay", "Result"], 2);
+  const created = element("ol", "", "trace");
+  created.append(
+    element("li", `Server creates bill ${order.reference} for ${total()} (simulated).`),
+    element("li", "Server sends the buyer to the bill's page, below."),
+  );
+  const panel = element("div", "", "bank");
+  panel.append(
+    element("h2", "Bill page (pretend)"),
+    element("p", `Pay ${total()} to Space Stress Test (demo). Nothing here asks for bank or card details.`),
+    actions(
+      button("Pay this bill", () => showCallback(true), true),
+      button("Leave without paying", () => showCallback(false)),
+    ),
+  );
+  render(element("h2", "Billplz-style payment (simulated)"), created, panel);
+}
+
+function showCallback(paid) {
+  const trace = element("ol", "", "trace");
+  trace.append(
+    element("li", `Gateway calls the server's callback address: bill ${order.reference}, paid = ${paid} (simulated).`),
+    element("li", "Server checks the callback's signature before trusting it (simulated)."),
+    element("li", "Server records the result once, using the bill number as its idempotency key."),
+    element("li", "Buyer's browser is redirected back. The redirect only shows a message; the callback decides."),
+  );
+  const again = element("p", "", "muted");
+  again.setAttribute("role", "status");
+  render(
+    element("h2", "What happens behind the page"),
+    trace,
+    actions(
+      button("Deliver the callback again", () => {
+        again.textContent = `Ignored: bill ${order.reference} is already recorded, so nothing is charged or granted twice.`;
+      }),
+      button("Continue to the result", () => finish(paid ? "Approved (simulated)" : "Cancelled (simulated)"), true),
+    ),
+    again,
+    element("p", "Billplz is a payment gateway run by Billplz Sdn Bhd. This imitation is not connected to or endorsed by them; check their documentation before building a real integration.", "muted"),
+  );
 }
 
 function showEnquiry() {

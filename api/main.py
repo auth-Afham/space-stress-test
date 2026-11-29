@@ -3,14 +3,16 @@
 import mimetypes
 import os
 import secrets
+import time
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from api.admin import log_request, router as admin_router
 from reports.explainer import explain
 from reports.llm import explain_with_llm
 from reports.schema import Report
@@ -23,6 +25,7 @@ BROWSER_FILES = {
     "solvers/challenge.py",
     "solvers/rover.py",
     "solvers/space.py",
+    "solvers/drones.py",
     "materials/materials.yaml",
     "challenges/challenges.json",
 }
@@ -30,6 +33,19 @@ BROWSER_FILES = {
 mimetypes.add_type("text/javascript", ".js")
 
 app = FastAPI(title="space-stress-test")
+app.include_router(admin_router)
+LOGGED_PREFIXES = ("/api/", "/health", "/reports/")
+
+
+@app.middleware("http")
+async def record_requests(request: Request, call_next):
+    """Log API calls and failed requests (never addresses, query strings or bodies)."""
+    started = time.perf_counter()
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith(LOGGED_PREFIXES) or response.status_code >= 400:
+        log_request(request.method, path, response.status_code, (time.perf_counter() - started) * 1000)
+    return response
 
 
 def require_api_key(x_api_key: Annotated[str, Header()] = "") -> None:
