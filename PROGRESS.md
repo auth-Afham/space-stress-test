@@ -24,3 +24,14 @@
 **Not tested:** other browsers, real phones, screen readers.
 
 **Not done:** public hosting. The site needs the FastAPI server, or a build step for static hosting.
+
+## 2026-11-29: second web release
+**Done**
+- Challenge list with four challenges (three beam, one rover) and saved progress.
+- Half-and-half or single view with switchers; TV mode.
+- Products, pricing, status and support pages; rule-based helper.
+- 91 unit tests pass. 306 browser checks passed in headless Edge from 390 px to 3840 px wide, with TV mode off and on.
+
+**Not tested:** a real television or its browser, TV remote control, other browsers, real phones, screen readers.
+
+**Not done:** public hosting; accounts, privacy notice and language switcher (R3).

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "bracket-stiffness",
+    "title": "Stiffen the bracket",
+    "topic": "Structures",
+    "level": "Starter",
+    "kind": "beam",
+    "summary": "The bracket is strong enough but vibrates too low.",
+    "goal": "A 200 mm cantilever holds 50 N at its tip. Reach 100 Hz with a margin of 0 or higher. Bonus: 25 g or less.",
+    "fixed": { "length_mm": 200, "tip_force_N": 50, "safety_factor": 1.25 },
+    "rules": { "min_margin": 0, "min_frequency_Hz": 100, "max_height_to_width": 3 },
+    "bonus": { "metric": "mass_g", "max": 25 },
+    "controls": [
+      { "param": "width_mm", "label": "Width", "min": 2, "max": 20, "step": 0.5, "unit": "mm" },
+      { "param": "height_mm", "label": "Height", "min": 2, "max": 20, "step": 0.5, "unit": "mm" }
+    ],
+    "starter": { "material": "aluminium_6061_t6", "length_mm": 200, "width_mm": 20, "height_mm": 4, "tip_force_N": 50 }
+  },
+  {
+    "id": "bracket-strength",
+    "title": "Hold the load",
+    "topic": "Structures",
+    "level": "Starter",
+    "kind": "beam",
+    "summary": "A short bracket yields under a heavy tip force.",
+    "goal": "A 100 mm cantilever holds 200 N. Get a margin of 0 or higher at 25 g or less. Bonus: 10 g or less.",
+    "fixed": { "length_mm": 100, "tip_force_N": 200, "safety_factor": 1.25 },
+    "rules": { "min_margin": 0, "max_mass_g": 25, "max_height_to_width": 3 },
+    "bonus": { "metric": "mass_g", "max": 10 },
+    "controls": [
+      { "param": "width_mm", "label": "Width", "min": 2, "max": 10, "step": 0.5, "unit": "mm" },
+      { "param": "height_mm", "label": "Height", "min": 2, "max": 10, "step": 0.5, "unit": "mm" }
+    ],
+    "starter": { "material": "aluminium_6061_t6", "length_mm": 100, "width_mm": 10, "height_mm": 6, "tip_force_N": 200 }
+  },
+  {
+    "id": "bracket-lightweight",
+    "title": "Fast and light",
+    "topic": "Structures",
+    "level": "Intermediate",
+    "kind": "beam",
+    "summary": "Raise the frequency while cutting mass.",
+    "goal": "A 150 mm cantilever holds 30 N. Reach 250 Hz at 20 g or less with a margin of 0 or higher. Bonus: 19.5 g or less.",
+    "fixed": { "length_mm": 150, "tip_force_N": 30, "safety_factor": 1.25 },
+    "rules": { "min_margin": 0, "min_frequency_Hz": 250, "max_mass_g": 20, "max_height_to_width": 3 },
+    "bonus": { "metric": "mass_g", "max": 19.5 },
+    "controls": [
+      { "param": "width_mm", "label": "Width", "min": 2, "max": 15, "step": 0.1, "unit": "mm" },
+      { "param": "height_mm", "label": "Height", "min": 2, "max": 15, "step": 0.1, "unit": "mm" }
+    ],
+    "starter": { "material": "aluminium_6061_t6", "length_mm": 150, "width_mm": 15, "height_mm": 4, "tip_force_N": 30 }
+  },
+  {
+    "id": "rover-slope",
+    "title": "Keep the rover upright",
+    "topic": "Rovers",
+    "level": "Starter",
+    "kind": "rover",
+    "summary": "A rover must cross a slope sideways without tipping over.",
+    "goal": "Stay upright on a 30° side slope with safety factor 1.5, at least 200 mm ground clearance and a track of 800 mm or less. Bonus: track of 700 mm or less.",
+    "fixed": { "cg_above_floor_mm": 200, "slope_deg": 30, "safety_factor": 1.5 },
+    "rules": { "min_margin": 0, "min_clearance_mm": 200, "max_track_mm": 800 },
+    "bonus": { "metric": "track_width_mm", "max": 700 },
+    "controls": [
+      { "param": "track_width_mm", "label": "Track width", "min": 300, "max": 900, "step": 5, "unit": "mm" },
+      { "param": "ground_clearance_mm", "label": "Clearance", "min": 100, "max": 400, "step": 5, "unit": "mm" }
+    ],
+    "starter": { "track_width_mm": 500, "ground_clearance_mm": 250, "cg_above_floor_mm": 200, "slope_deg": 30, "safety_factor": 1.5 }
+  }
+]

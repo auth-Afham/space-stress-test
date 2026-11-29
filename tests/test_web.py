@@ -10,7 +10,10 @@ WEB = Path(__file__).parents[1] / "web"
 client = TestClient(app)
 
 
-@pytest.mark.parametrize("path", ["/", "/challenge.html", "/roadmap.html", "/faq.html", "/about.html"])
+PAGES = ["/", *sorted(f"/{page.name}" for page in WEB.glob("*.html"))]
+
+
+@pytest.mark.parametrize("path", PAGES)
 def test_pages_load_with_shared_header_and_footer(path: str) -> None:
     response = client.get(path)
     assert response.status_code == 200
@@ -21,6 +24,20 @@ def test_local_links_and_assets_exist() -> None:
     for file in [*WEB.glob("*.html"), WEB / "assets" / "layout.js"]:
         for target in re.findall(r'(?:href|src)="(/[^"$]*)"', file.read_text(encoding="utf-8")):
             assert client.get(target).status_code == 200, f"{file.name} links to {target}"
+
+
+def test_library_versions_match_across_files() -> None:
+    """The status page and the pages that load libraries must name the same versions."""
+    status = (WEB / "status.html").read_text(encoding="utf-8")
+    worker = (WEB / "assets" / "runner.worker.js").read_text(encoding="utf-8")
+    challenge = (WEB / "challenge.html").read_text(encoding="utf-8")
+    for pattern, source in [(r"pyodide/v[\d.]+", worker), (r"three@[\d.]+", challenge)]:
+        assert set(re.findall(pattern, status)) == set(re.findall(pattern, source))
+
+
+def test_runner_loads_every_browser_file() -> None:
+    worker = (WEB / "assets" / "runner.worker.js").read_text(encoding="utf-8")
+    assert set(re.findall(r'^  "([^"]+)",$', worker, re.MULTILINE)) == BROWSER_FILES
 
 
 def test_scripts_are_served_as_javascript() -> None:

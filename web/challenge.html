@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cantilever challenge | Space Stress Test</title>
+  <title>Challenge | Space Stress Test</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="importmap">
@@ -17,59 +17,68 @@
   <script type="module" src="/assets/layout.js"></script>
   <script type="module" src="/assets/challenge.js"></script>
 </head>
-<body>
+<body class="app">
   <site-header></site-header>
-  <main class="wide">
-    <div class="tabs" role="group" aria-label="Panels">
-      <button type="button" data-tab="code" aria-pressed="true">Code</button>
-      <button type="button" data-tab="results" aria-pressed="false">Results</button>
-      <button type="button" data-tab="view" aria-pressed="false">3D view</button>
+  <main>
+    <div class="challenge-bar">
+      <a href="/challenges.html">← All challenges</a>
+      <h1 id="title">Loading challenge…</h1>
+      <span id="verdict" class="badge" role="status" hidden></span>
+      <span class="spacer"></span>
+      <span id="status" class="muted" role="status">Loading Python…</span>
+      <button type="button" class="primary" id="run" disabled>Run</button>
+      <button type="button" id="stop" hidden>Stop</button>
+      <button type="button" id="reset" disabled>Reset</button>
+      <button type="button" id="mode">Single view</button>
     </div>
-    <div class="workspace" data-tab="code">
-      <section class="pane card" id="code-pane" aria-labelledby="code-title">
-        <h2 id="code-title">Your code (Python)</h2>
+
+    <div class="workspace" data-mode="split">
+      <div class="tabbar" data-side="left" role="tablist" aria-label="Inputs">
+        <button type="button" role="tab" data-pane="code-pane">Code</button>
+        <button type="button" role="tab" data-pane="sliders-pane">Sliders</button>
+      </div>
+      <div class="tabbar" data-side="right" role="tablist" aria-label="Outputs">
+        <button type="button" role="tab" data-pane="view-pane">3D view</button>
+        <button type="button" role="tab" data-pane="results-pane">Results</button>
+        <button type="button" role="tab" data-pane="docs-pane">Docs</button>
+        <button type="button" role="tab" data-pane="helper-pane">Helper</button>
+      </div>
+
+      <section class="pane card" id="code-pane" data-side="left" role="tabpanel" aria-label="Code">
         <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"
                   aria-describedby="keys" aria-label="Python code"></textarea>
-        <div class="actions">
-          <button type="button" class="primary" id="run" disabled>Run</button>
-          <button type="button" id="stop" hidden>Stop</button>
-          <button type="button" id="reset">Reset</button>
-          <span id="status" class="muted" role="status">Loading Python…</span>
-        </div>
         <p class="muted" id="keys">Ctrl+Enter runs. Tab indents; press Escape, then Tab, to leave the editor.</p>
         <pre id="output" hidden></pre>
       </section>
 
-      <section class="pane card" id="view-pane" aria-labelledby="view-title">
-        <h2 id="view-title">3D view</h2>
-        <div id="view" title="Drag to rotate"></div>
-        <div class="controls" role="group" aria-label="Quick controls, these edit your code and run it">
-          <label class="slider">Width <input type="range" data-param="width_mm" min="2" max="20" step="0.5" value="20"><output>20 mm</output></label>
-          <label class="slider">Height <input type="range" data-param="height_mm" min="2" max="20" step="0.5" value="4"><output>4 mm</output></label>
-          <label>Material
-            <select id="material">
-              <option value="aluminium_6061_t6">Aluminium 6061-T6</option>
-              <option value="aluminium_7075_t6">Aluminium 7075-T6</option>
-            </select>
-          </label>
-          <label><input type="checkbox" id="vibrate"> Animate first mode (slowed, not to scale)</label>
-        </div>
-        <p class="muted">Static shape at true scale. Colour shows bending stress: red highest, blue lowest. Sliders edit your code.</p>
+      <section class="pane card" id="sliders-pane" data-side="left" role="tabpanel" aria-label="Sliders" hidden>
+        <p class="muted">Each change edits the matching value in your code and runs it.</p>
+        <div id="sliders" class="stack"></div>
       </section>
 
-      <section class="pane card" id="results-pane" aria-labelledby="results-title">
-        <h2 id="results-title">Challenge 1: stiffen the bracket</h2>
-        <p>A 200 mm cantilever holds 50 N at its tip. Make both checks pass: margin of safety 0 or higher (safety factor 1.25) and first natural frequency at least 100 Hz. Bonus: 25 g or less.</p>
+      <section class="pane card" id="view-pane" data-side="right" role="tabpanel" aria-label="3D view">
+        <div id="view" title="Drag to rotate"></div>
+        <label id="vibrate-label" hidden><input type="checkbox" id="vibrate"> Animate first mode (slowed, not to scale)</label>
+        <p class="muted" id="view-note">Run your code to draw the design.</p>
+      </section>
+
+      <section class="pane card" id="results-pane" data-side="right" role="tabpanel" aria-label="Results" hidden>
+        <p id="goal"></p>
         <div id="results" aria-live="polite"><p class="muted">Run your code to see results.</p></div>
-        <details>
-          <summary>Formulas and limits</summary>
-          <pre>I = b h³ / 12
-deflection = F L³ / (3 E I)
-stress = 6 F L / (b h²)
-f1 = (1.8751² / 2πL²) √(E I_min / ρA)
-margin = yield / (stress × SF) − 1</pre>
-          <p class="muted">Linear elastic, static tip force, perfectly fixed end. Self-weight, payload mass in the frequency, shear deformation, buckling (including lateral-torsional buckling of tall thin beams), fatigue, joints and stress concentrations are ignored. Inputs outside the slender-beam, small-deflection range are refused.</p>
-        </details>
+      </section>
+
+      <section class="pane card" id="docs-pane" data-side="right" role="tabpanel" aria-label="Docs" hidden>
+        <div id="docs" class="stack"></div>
+      </section>
+
+      <section class="pane card" id="helper-pane" data-side="right" role="tabpanel" aria-label="Helper" hidden>
+        <p class="muted">A rule-based helper, not AI. It reads your last result. Nothing is sent anywhere.</p>
+        <div class="actions">
+          <button type="button" data-ask="why">Why this result?</button>
+          <button type="button" data-ask="hint">Give me a hint</button>
+          <button type="button" data-ask="limits">What is ignored?</button>
+        </div>
+        <div id="answer" aria-live="polite"></div>
       </section>
     </div>
   </main>

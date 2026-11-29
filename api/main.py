@@ -21,7 +21,9 @@ BROWSER_FILES = {
     "solvers/__init__.py",
     "solvers/beam.py",
     "solvers/challenge.py",
+    "solvers/rover.py",
     "materials/materials.yaml",
+    "challenges/challenges.json",
 }
 # Some Windows installs map .js to text/plain, which browsers refuse to run as a module.
 mimetypes.add_type("text/javascript", ".js")

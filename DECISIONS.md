@@ -18,3 +18,15 @@
 - Layout: code fills the left side, 3D view and quick controls top right, results and docs bottom right. Narrow screens use tabs.
 - Python and 3D libraries load from jsDelivr at pinned versions.
 - UI text is written directly in the pages, so a language switcher will need it extracted first.
+
+## 2026-11-29: second web release
+- Layout rule: one panel (1x1) or two equal halves, with switchers. No other split. This replaces the first release's three-panel layout.
+- Challenge page: Code and Sliders switch on the left; 3D view, Results, Docs and Helper on the right. Screens 860 px wide or narrower always show one panel.
+- Content pages are a single column. The challenge list is one card per row.
+- Large screens scale text automatically. TV mode (button, or `?tv=1`) enlarges it further.
+- Challenges are defined in `challenges/challenges.json`, read by both Python and the pages.
+- Beam challenges add a design rule, height at most 3 times width, because sideways buckling is not modelled.
+- Rover challenge: static rigid-body tip-over only. Its inputs are puzzle values, not data about a real rover.
+- The helper is rule-based, not a language model.
+- Status page: real reachability checks, plus a cloud HPC panel labelled as simulated.
+- Pricing: an estimator using the visitor's own numbers. Starting values are examples. No plan has a price.

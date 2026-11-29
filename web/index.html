@@ -4,25 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Space Stress Test</title>
-  <meta name="description" content="Practise space hardware structural design in your browser.">
+  <meta name="description" content="Practise space hardware design in your browser.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/tabs.js"></script>
 </head>
 <body>
   <site-header></site-header>
   <main>
     <section class="hero">
-      <h1>Can your part survive the load?</h1>
-      <p>Change a design with code or sliders, run it in your browser, and see whether it passes and why.</p>
-      <a class="button primary" href="/challenge.html">Try the cantilever challenge</a>
+      <h1>Can your design survive?</h1>
+      <p>Change a bracket or a rover with code or sliders, run it in your browser, and see whether it passes and why.</p>
+      <a class="button primary" href="/challenges.html">Browse challenges</a>
     </section>
-    <section class="steps" aria-label="How it works">
-      <div class="card"><h2>1. Change</h2><p>Pick a material and a cross-section.</p></div>
-      <div class="card"><h2>2. Run</h2><p>Python runs on your own device. Your code isn't uploaded.</p></div>
-      <div class="card"><h2>3. Check</h2><p>Compare stress margin, frequency and mass against the targets.</p></div>
-    </section>
-    <p class="muted">Today: one challenge using textbook beam formulas. Finite element analysis of uploaded designs is planned, not built.</p>
+    <div class="switcher" role="tablist" aria-label="How it works" data-switcher>
+      <button type="button" role="tab" data-pane="step-change">1. Change</button>
+      <button type="button" role="tab" data-pane="step-run">2. Run</button>
+      <button type="button" role="tab" data-pane="step-check">3. Check</button>
+    </div>
+    <div class="card" id="step-change" role="tabpanel">Pick a material and dimensions, in Python or with sliders.</div>
+    <div class="card" id="step-run" role="tabpanel" hidden>Python runs on your own device. Your code isn't uploaded.</div>
+    <div class="card" id="step-check" role="tabpanel" hidden>Compare your result with the targets, view it in 3D, and ask the helper why it failed.</div>
+    <p class="muted">Today: challenges using textbook formulas. Finite element analysis of uploaded designs is planned, not built.</p>
   </main>
   <site-footer></site-footer>
 </body>

@@ -3,16 +3,19 @@ const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 const FILES = [
   "solvers/__init__.py",
   "solvers/beam.py",
+  "solvers/rover.py",
   "solvers/challenge.py",
   "materials/materials.yaml",
+  "challenges/challenges.json",
 ];
 
 async function load() {
   importScripts(`${PYODIDE}pyodide.js`);
   const pyodide = await loadPyodide({ indexURL: PYODIDE });
   await pyodide.loadPackage("pyyaml");
-  pyodide.FS.mkdirTree("/app/solvers");
-  pyodide.FS.mkdirTree("/app/materials");
+  for (const folder of ["solvers", "materials", "challenges"]) {
+    pyodide.FS.mkdirTree(`/app/${folder}`);
+  }
   for (const file of FILES) {
     const response = await fetch(`/py/${file}`);
     if (!response.ok) throw new Error(`could not load ${file}`);
@@ -31,7 +34,7 @@ ready.then(
 onmessage = async ({ data }) => {
   try {
     const challenge = await ready;
-    postMessage({ type: "result", ...JSON.parse(challenge.run(data.code)) });
+    postMessage({ type: "result", ...JSON.parse(challenge.run(data.code, data.id)) });
   } catch (error) {
     postMessage({ type: "result", ok: false, error: String(error), output: "" });
   }

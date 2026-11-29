@@ -29,6 +29,16 @@ class OutOfRange(ValueError):
     """The inputs are invalid or outside the range where this theory applies."""
 
 
+def require_positive(design: object, names: tuple[str, ...]) -> None:
+    """Refuse attributes that are not finite numbers in (0, 1e6]."""
+    for name in names:
+        value = getattr(design, name)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise OutOfRange(f"{name} must be a number")
+        if not (math.isfinite(value) and 0 < value <= 1e6):
+            raise OutOfRange(f"{name} must be above 0 and at most 1000000")
+
+
 @dataclass(frozen=True)
 class Material:
     name: str
@@ -69,12 +79,7 @@ class Beam:
         """Return the results, or raise OutOfRange instead of giving an unreliable number."""
         if self.material not in materials():
             raise OutOfRange(f"unknown material '{self.material}'. Choose from: {', '.join(materials())}")
-        for name in ("length_mm", "width_mm", "height_mm", "tip_force_N", "safety_factor"):
-            value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
-                raise OutOfRange(f"{name} must be a number")
-            if not (math.isfinite(value) and 0 < value <= 1e6):
-                raise OutOfRange(f"{name} must be above 0 and at most 1000000")
+        require_positive(self, ("length_mm", "width_mm", "height_mm", "tip_force_N", "safety_factor"))
         if self.safety_factor < 1:
             raise OutOfRange("safety_factor must be at least 1")
         if min(self.width_mm, self.height_mm) < 0.1:
