@@ -1,11 +1,13 @@
 import subprocess
-from datetime import date
+import json
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 from openpyxl import load_workbook
 
-from tools.sync_review_tracker import DASHBOARD, FILES, LOG, CodeFile, inventory, sync
+from tools.study_plan import STUDY, Idea, ideas
+from tools.sync_review_tracker import DASHBOARD, FILES, LOG, MATRIX, CodeFile, export_progress, inventory, sync
 
 TODAY = date(2026, 11, 29)
 
@@ -47,7 +49,7 @@ def test_sync_keeps_the_log_notes_targets_and_other_tabs(tmp_path: Path) -> None
 
     sync(path, [code_file("a.py", 20), code_file("c.py")])  # b.py has gone, c.py is new
     wb = load_workbook(path)
-    assert wb.sheetnames[:3] == [DASHBOARD, FILES, LOG]
+    assert wb.sheetnames[:4] == [DASHBOARD, FILES, LOG, STUDY]
     assert wb["Mine"]["A1"].value == "keep me"
     assert wb[DASHBOARD]["B5"].value == 350
     assert (wb[LOG]["B6"].value, wb[LOG]["D6"].value) == ("a.py", 10)
@@ -60,3 +62,68 @@ def test_sync_keeps_the_log_notes_targets_and_other_tabs(tmp_path: Path) -> None
 def test_too_many_files_is_reported(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         sync(tmp_path / "t.xlsx", [code_file(f"{i}.py") for i in range(600)])
+
+
+def idea(identifier: str, name: str = "Idea", domain: str = "Field") -> Idea:
+    return Idea(identifier, domain, name, "a = b", "Do it by hand.")
+
+
+def study_rows(path: Path) -> dict[str, tuple]:
+    return {r[0]: r for r in load_workbook(path)[STUDY].iter_rows(min_row=5, max_col=12, values_only=True) if r[0]}
+
+
+def test_every_matrix_idea_has_a_task() -> None:
+    found = ideas(MATRIX)
+    assert len(found) >= 26 and all(item.check for item in found)
+
+
+def test_study_entries_survive_a_changed_matrix(tmp_path: Path) -> None:
+    path = tmp_path / "t.xlsx"
+    sync(path, [code_file("a.py")], [idea("A-1"), idea("B-1"), idea("C-1")])
+    wb = load_workbook(path)
+    assert (wb[STUDY]["F5"].value, wb[STUDY]["G5"].value) == (0, 2)
+    wb[STUDY]["F6"], wb[STUDY]["H6"] = 3, "wrote a test"  # B-1
+    wb.save(path)
+
+    sync(path, [code_file("a.py")], [idea("A-1", "Renamed"), idea("D-1")])  # B-1 and C-1 have gone
+    rows = study_rows(path)
+    assert rows["A-1"][2] == "Renamed"
+    assert (rows["B-1"][5], rows["B-1"][7]) == (3, "wrote a test")  # kept because you wrote in it
+    assert "C-1" not in rows and rows["D-1"][5] == 0
+
+
+def test_progress_export_counts_valid_reading_and_hides_notes(tmp_path: Path) -> None:
+    path, target = tmp_path / "t.xlsx", tmp_path / "progress.json"
+    files, wanted = [code_file("a.py", 10), code_file("b.py", 10)], [idea("A-1"), idea("B-1")]
+    sync(path, files, wanted)
+    wb = load_workbook(path)
+    yesterday = TODAY - timedelta(days=1)
+    entries = [
+        (yesterday, "a.py", 1, 6, "SECRET FINDING"),
+        (TODAY, "a.py", 5, 10, None),  # overlaps: covered once, read twice
+        (TODAY, "b.py", 1, 99, None),  # past the end of the file
+        (TODAY, "b.py", 8, 2, None),  # backwards
+        (TODAY + timedelta(days=1), "b.py", 1, 2, None),  # in the future
+    ]
+    for r, (day, name, first, last, found) in enumerate(entries, 6):
+        for column, value in zip("ABCDG", [day, name, first, last, found]):
+            wb[LOG][f"{column}{r}"] = value
+    wb[STUDY]["F5"], wb[STUDY]["H5"] = 2, "SECRET EVIDENCE"
+    wb[STUDY]["F6"] = 1
+    wb.save(path)
+
+    data = export_progress(path, target, files, wanted, TODAY)
+    assert data["reading"] == {
+        "entries": 2, "linesRead": 12, "linesCovered": 10, "filesRead": 1, "codeFiles": 2, "codeLines": 20,
+        "streak": 2, "days": {yesterday.isoformat(): 6, TODAY.isoformat(): 6},
+    }
+    assert (data["study"]["started"], data["study"]["atTarget"]) == (2, 1)
+    assert json.loads(target.read_text(encoding="utf-8")) == data
+    assert "SECRET" not in target.read_text(encoding="utf-8")
+
+
+def test_published_progress_has_the_expected_shape() -> None:
+    data = json.loads((Path(__file__).parents[1] / "web" / "data" / "progress.json").read_text(encoding="utf-8"))
+    assert set(data) == {"updated", "reading", "study"}
+    assert data["study"]["ideas"] == len(ideas(MATRIX))
+

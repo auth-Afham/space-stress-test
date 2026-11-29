@@ -4,7 +4,7 @@ import { accordion } from "/assets/accordion.js";
 import { dayKey } from "/assets/activity.js";
 import { element } from "/assets/catalog.js";
 
-const LEVELS = [1, 3, 6, 10]; // runs in a day needed for each shade
+const RUN_STEPS = [1, 3, 6, 10]; // amounts in a day needed for each shade
 
 function table(head, rows) {
   const node = element("table");
@@ -30,9 +30,9 @@ export function tiles(items) {
 }
 
 // Weeks as columns, Monday at the top, ending today.
-export function activityGrid(all, { weeks = 26, today = new Date(), unit = "runs" } = {}) {
+export function activityGrid(all, { weeks = 26, today = new Date(), unit = "runs", title = "Runs per day", steps = RUN_STEPS } = {}) {
   const figure = element("figure", "", "chart card");
-  figure.append(element("figcaption", `Runs per day, last ${weeks} weeks`));
+  figure.append(element("figcaption", `${title}, last ${weeks} weeks`));
   const grid = element("div", "", "calendar");
   const readout = element("p", "Point at or focus a day to read it.", "muted");
   const start = new Date(today);
@@ -41,7 +41,7 @@ export function activityGrid(all, { weeks = 26, today = new Date(), unit = "runs
   for (const day = new Date(start); day <= today; day.setDate(day.getDate() + 1)) {
     const key = dayKey(day);
     const value = all[key]?.[unit] ?? 0;
-    const level = LEVELS.filter((minimum) => value >= minimum).length;
+    const level = steps.filter((minimum) => value >= minimum).length;
     const cell = element("span", "", "day");
     cell.dataset.level = level;
     const text = `${key}: ${value} ${value === 1 ? unit.slice(0, -1) : unit}`;
@@ -49,7 +49,7 @@ export function activityGrid(all, { weeks = 26, today = new Date(), unit = "runs
     cell.setAttribute("aria-label", text);
     if (value) {
       cell.tabIndex = 0;
-      rows.push([key, value, all[key].passes ?? 0]);
+      rows.push(unit === "runs" ? [key, value, all[key].passes ?? 0] : [key, value]);
     }
     const show = () => {
       readout.textContent = text;
@@ -59,17 +59,19 @@ export function activityGrid(all, { weeks = 26, today = new Date(), unit = "runs
     grid.append(cell);
   }
   const key = element("p", "Fewer ", "calendar-key muted");
-  for (let level = 0; level <= LEVELS.length; level += 1) {
+  for (let level = 0; level <= steps.length; level += 1) {
     const swatch = element("span", "", "day");
     swatch.dataset.level = level;
-    swatch.title = level ? `${LEVELS[level - 1]} or more` : "none";
+    swatch.title = level ? `${steps[level - 1]} or more` : "none";
     key.append(swatch);
   }
   key.append(" More");
   const scroll = element("div", "", "scroll");
   scroll.append(grid);
   figure.append(scroll, key, readout,
-    accordion("Show as a table", rows.length ? table(["Day", "Runs", "Passes"], rows.reverse()) : element("p", "No runs yet.")));
+    accordion("Show as a table", rows.length
+      ? table(unit === "runs" ? ["Day", "Runs", "Passes"] : ["Day", unit[0].toUpperCase() + unit.slice(1)], rows.reverse())
+      : element("p", `No ${unit} yet.`)));
   return figure;
 }
 

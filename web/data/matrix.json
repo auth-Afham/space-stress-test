@@ -9,7 +9,8 @@
         "formula": "stress = 6 F L / (b h²)",
         "challenges": [
           "bracket-strength"
-        ]
+        ],
+        "check": "Hand-calculate the root stress of the starter design in “Hold the load” and match the solver. Say why thickness matters more than width."
       },
       {
         "id": "ST-02",
@@ -18,7 +19,8 @@
         "formula": "sag = F L³ / (3 E I)",
         "challenges": [
           "ruler-bend"
-        ]
+        ],
+        "check": "Predict what doubling the thickness, then the length, does to the sag. Check both in “Stop the diving board sagging”."
       },
       {
         "id": "ST-03",
@@ -28,7 +30,8 @@
         "challenges": [
           "bracket-stiffness",
           "bracket-lightweight"
-        ]
+        ],
+        "check": "Explain why width doesn't change this beam's frequency, and show it with two runs."
       },
       {
         "id": "ST-04",
@@ -37,14 +40,16 @@
         "formula": "MS = allowable / (stress × SF) − 1",
         "challenges": [
           "bracket-strength"
-        ]
+        ],
+        "check": "Calculate one margin by hand. Say what a negative margin means and what the safety factor is for."
       },
       {
         "id": "ST-05",
         "name": "Finite element analysis",
         "simple": "Cutting a shape into many small pieces and solving them together.",
         "formula": "K u = F",
-        "challenges": []
+        "challenges": [],
+        "check": "Explain nodes, elements and the stiffness matrix, then solve two springs in a row by hand."
       }
     ]
   },
@@ -58,7 +63,8 @@
         "formula": "x_cg = Σ(mass × x) / Σ mass",
         "challenges": [
           "rover-slope"
-        ]
+        ],
+        "check": "Find the balance point of three masses on a line by hand."
       },
       {
         "id": "VE-02",
@@ -67,21 +73,24 @@
         "formula": "tip angle = atan(track / 2h)",
         "challenges": [
           "rover-slope"
-        ]
+        ],
+        "check": "Derive the tipping angle from your own sketch and name two things this static rule ignores."
       },
       {
         "id": "VE-03",
         "name": "Drop landing",
         "simple": "The jolt a vehicle feels when it lands.",
         "formula": "equivalent load = energy / stopping distance",
-        "challenges": []
+        "challenges": [],
+        "check": "Estimate the average force on a 20 kg rover dropped 0.2 m on Mars that stops over 3 cm."
       },
       {
         "id": "VE-04",
         "name": "Wheel loads",
         "simple": "How much weight each wheel carries.",
         "formula": "sum of wheel forces = weight",
-        "challenges": []
+        "challenges": [],
+        "check": "For a four-wheeled vehicle with an off-centre mass, find the front and rear loads using moments."
       }
     ]
   },
@@ -95,7 +104,8 @@
         "formula": "T = 2π √(a³ / μ)",
         "challenges": [
           "park-satellite"
-        ]
+        ],
+        "check": "Calculate the period at 400 km altitude by hand (about 92 minutes)."
       },
       {
         "id": "OR-02",
@@ -104,14 +114,16 @@
         "formula": "T = one sidereal day",
         "challenges": [
           "park-satellite"
-        ]
+        ],
+        "check": "Derive the geostationary altitude (about 35,786 km) and say why it must be above the equator."
       },
       {
         "id": "OR-03",
         "name": "Eclipse time",
         "simple": "How long a satellite spends in the Earth's shadow.",
         "formula": "depends on altitude and Sun angle",
-        "challenges": []
+        "challenges": [],
+        "check": "Estimate the longest shadow time in a 400 km orbit from a sketch (about 36 minutes)."
       }
     ]
   },
@@ -125,7 +137,8 @@
         "formula": "P = S × A × efficiency × sunlight",
         "challenges": [
           "solar-power"
-        ]
+        ],
+        "check": "Size a panel for 20 W and list every loss you included or left out."
       },
       {
         "id": "PW-02",
@@ -134,21 +147,24 @@
         "formula": "time lit / lap time",
         "challenges": [
           "solar-power"
-        ]
+        ],
+        "check": "Explain how the sunlit share changes the average power, and what the battery must cover."
       },
       {
         "id": "TH-01",
         "name": "Equilibrium temperature",
         "simple": "The temperature where heat in equals heat out.",
         "formula": "α S A_sun = ε σ A T⁴",
-        "challenges": []
+        "challenges": [],
+        "check": "Find the temperature of a flat plate facing the Sun that radiates from both sides, with absorption equal to emission (about 330 K)."
       },
       {
         "id": "TH-02",
         "name": "Thermal cycling",
         "simple": "Parts grow and shrink as they heat and cool.",
         "formula": "strain = CTE × temperature change",
-        "challenges": []
+        "challenges": [],
+        "check": "Calculate how much a 1 m aluminium part grows over 100 degrees (about 2.4 mm)."
       }
     ]
   },
@@ -163,7 +179,8 @@
         "challenges": [
           "sharper-than-hubble",
           "webb-infrared"
-        ]
+        ],
+        "check": "Calculate Hubble's finest detail at 500 nm (about 0.05 arcseconds)."
       },
       {
         "id": "OP-02",
@@ -172,7 +189,8 @@
         "formula": "light ∝ D²",
         "challenges": [
           "sharper-than-hubble"
-        ]
+        ],
+        "check": "Compare the light collected by 6.5 m and 2.4 m mirrors, ignoring blocked centres (about 7 times)."
       },
       {
         "id": "OP-03",
@@ -181,7 +199,8 @@
         "formula": "longer λ needs larger D",
         "challenges": [
           "webb-infrared"
-        ]
+        ],
+        "check": "Explain why infrared astronomy needs a bigger mirror and a cold telescope."
       }
     ]
   },
@@ -195,7 +214,8 @@
         "formula": "G = efficiency × (πD / λ)²",
         "challenges": [
           "voyager-call"
-        ]
+        ],
+        "check": "Calculate the gain in decibels of a 3.7 m dish at X-band, stating the frequency and efficiency you chose."
       },
       {
         "id": "CM-02",
@@ -204,7 +224,8 @@
         "formula": "Pr = P Gt Gr (λ / 4πd)²",
         "challenges": [
           "voyager-call"
-        ]
+        ],
+        "check": "Write a link budget as a sum in decibels and say which term is largest."
       },
       {
         "id": "CM-03",
@@ -213,7 +234,8 @@
         "formula": "delay = distance / c",
         "challenges": [
           "voyager-call"
-        ]
+        ],
+        "check": "Calculate the one-way signal delay from 173 AU (about 24 hours)."
       }
     ]
   },
@@ -227,7 +249,8 @@
         "formula": "T = C_T ρ A V²",
         "challenges": [
           "mars-lift"
-        ]
+        ],
+        "check": "Explain with the air density why a Mars rotor must be bigger or faster than one on Earth."
       },
       {
         "id": "FL-02",
@@ -236,7 +259,8 @@
         "formula": "Mach = π D rpm / 60 / a",
         "challenges": [
           "mars-lift"
-        ]
+        ],
+        "check": "Calculate the tip Mach number of a 1.2 m rotor at 2500 rpm on Mars (about 0.67)."
       },
       {
         "id": "FL-03",
@@ -245,14 +269,16 @@
         "formula": "P = T^1.5 / √(2ρA) / FM",
         "challenges": [
           "mars-hover"
-        ]
+        ],
+        "check": "Show that doubling the mass multiplies hover power by about 2.8 with the same rotors."
       },
       {
         "id": "FL-04",
         "name": "Forward flight",
         "simple": "Moving along changes how the rotors work.",
         "formula": "depends on speed and tilt",
-        "challenges": []
+        "challenges": [],
+        "check": "Describe why moderate forward speed can need less power than hovering."
       }
     ]
   }

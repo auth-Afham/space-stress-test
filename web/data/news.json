@@ -1,32 +1,67 @@
 [
   {
     "date": "2026-11-29",
+    "title": "Release 7: a new look, and learning in the open",
+    "items": [
+      "New fonts, colours, tabs and sliders, and a rebuilt home page",
+      "A coloured sky with planets and comets, and Pip the mascot",
+      "Music that carries on between pages",
+      "A welcome note, a progress page and community updates",
+      "Long lists split into pages, and a roomier challenge picker"
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "title": "Release 6: flight, sound and an owner's desk",
-    "items": ["Two Mars drone challenges", "Light and dark themes, sound, star particles and better 3D lighting", "Search, filters and grouping for challenges, and a picker on the challenge page", "Statistics charts, settings, this news page and an owner-only admin page", "A simulated Billplz payment flow"]
+    "items": [
+      "Two Mars drone challenges",
+      "Light and dark themes, sound, star particles and better 3D lighting",
+      "Search, filters and grouping for challenges, and a picker on the challenge page",
+      "Statistics charts, settings, this news page and an owner-only admin page",
+      "A simulated Billplz payment flow"
+    ]
   },
   {
     "date": "2026-11-29",
     "title": "Release 5: space missions and demo accounts",
-    "items": ["Satellite, telescope, deep-space and beginner challenges", "Demo registration, profiles and simulated checkout", "Learning matrix, glossary and Japanese"]
+    "items": [
+      "Satellite, telescope, deep-space and beginner challenges",
+      "Demo registration, profiles and simulated checkout",
+      "Learning matrix, glossary and Japanese"
+    ]
   },
   {
     "date": "2026-11-29",
     "title": "Release 4: pictures and plain explanations",
-    "items": ["NASA photos and new drawings", "Refused designs explain why", "Compare two designs"]
+    "items": [
+      "NASA photos and new drawings",
+      "Refused designs explain why",
+      "Compare two designs"
+    ]
   },
   {
     "date": "2026-11-29",
     "title": "Release 3: navigation and profiles",
-    "items": ["Shared header and footer", "Pricing plans, resources and easter eggs", "Automatic TV layout"]
+    "items": [
+      "Shared header and footer",
+      "Pricing plans, resources and easter eggs",
+      "Automatic TV layout"
+    ]
   },
   {
     "date": "2026-11-29",
     "title": "Release 2: more challenges",
-    "items": ["A challenge list and a rover challenge", "Split and single views", "Status and support pages"]
+    "items": [
+      "A challenge list and a rover challenge",
+      "Split and single views",
+      "Status and support pages"
+    ]
   },
   {
     "date": "2026-11-29",
     "title": "Release 1: the first challenge",
-    "items": ["A cantilever challenge with Python in the browser and a 3D view"]
+    "items": [
+      "A cantilever challenge with Python in the browser and a 3D view"
+    ]
   }
 ]

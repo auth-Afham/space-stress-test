@@ -1,4 +1,4 @@
-"""Owner-only administration: an append-only ledger, leads, service status and request logs.
+"""Owner-only administration: an append-only ledger, leads, community posts, service status and logs.
 
 Protected by one shared key (ADMIN_KEY). Every change is a new ledger entry; nothing is edited.
 Entries are chained with SHA-256, so an edit to an old entry is detected. This is tamper-EVIDENCE
@@ -34,6 +34,9 @@ SERVICES = {"job-queue": "Job queue", "solver-workers": "Solver workers", "resul
 SERVICE_STATES = ("operational", "degraded", "down", "maintenance")
 LEAD_STATES = ("new", "contacted", "quoted", "won", "lost")
 PERSONAL = re.compile(r"@|\d[\d\s-]{6,}\d")  # an email address or a long number such as a phone
+# Public posts may mention dates and figures, so they refuse only addresses and phone-length numbers.
+EMAIL_OR_PHONE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+|\+?\d(?:[\s-]?\d){8,}")
+ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 
 failures: deque[float] = deque()
 router = APIRouter(prefix="/api")
@@ -157,6 +160,21 @@ def leads(entries: list[dict]) -> dict[str, dict]:
     return found
 
 
+def posts(entries: list[dict]) -> dict[str, dict]:
+    """The latest version of each community post, rebuilt from the ledger."""
+    found: dict[str, dict] = {}
+    for entry in entries:
+        if entry["kind"] not in ("post.created", "post.updated"):
+            continue
+        data = entry["data"]
+        before = found.get(data["post"], {"created": entry["time"], "published": None})
+        published = before["published"]
+        if data["status"] == "published":
+            published = published or entry["time"]  # editing keeps the first publication date
+        found[data["post"]] = {**before, **data, "published": published, "updated": entry["time"]}
+    return found
+
+
 def service_states(entries: list[dict]) -> list[dict]:
     states = {key: {"id": key, "name": name, "status": "operational", "note": "", "updated": None}
               for key, name in SERVICES.items()}
@@ -227,6 +245,52 @@ class ServiceUpdate(BaseModel):
     status: Literal["operational", "degraded", "down", "maintenance"]
     note: Annotated[str, Field(max_length=200)] = ""
     _clean = field_validator("note")(no_personal_data)
+
+
+def no_contact_details(value: str) -> str:
+    if EMAIL_OR_PHONE.search(ISO_DATE.sub(" ", value)):
+        raise ValueError("don't publish email addresses or phone numbers")
+    return value.strip()
+
+
+class Post(BaseModel):
+    title: Annotated[str, Field(min_length=3, max_length=120)]
+    body: Annotated[str, Field(min_length=1, max_length=4000)]
+    tag: Literal["update", "milestone", "question", "thanks"] = "update"
+    status: Literal["draft", "published", "archived"] = "draft"
+    _clean = field_validator("title", "body")(no_contact_details)
+
+
+@router.get("/posts")
+def public_posts() -> dict:
+    """Public. Only published posts, newest first."""
+    shown = [p for p in posts(ledger_entries()).values() if p["status"] == "published"]
+    shown.sort(key=lambda p: (p["published"], p["post"]), reverse=True)
+    names = ("post", "title", "body", "tag", "published", "updated")
+    return {"posts": [{name: p[name] for name in names} for p in shown]}
+
+
+@router.get("/admin/posts", dependencies=Admin)
+def read_posts() -> dict:
+    return {"posts": sorted(posts(ledger_entries()).values(), key=lambda p: p["post"], reverse=True)}
+
+
+@router.post("/admin/posts", dependencies=Admin)
+def add_post(body: Post, idempotency_key: IdempotencyKey) -> dict:
+    def build(entries: list[dict]) -> dict:
+        return {**body.model_dump(), "post": f"POST-{len(posts(entries)) + 1:04d}"}
+
+    return append("post.created", body.model_dump(), idempotency_key, build)
+
+
+@router.post("/admin/posts/{post}", dependencies=Admin)
+def update_post(post: str, body: Post, idempotency_key: IdempotencyKey) -> dict:
+    def build(entries: list[dict]) -> dict:
+        if post not in posts(entries):
+            raise HTTPException(404, "no post with that number")
+        return {"post": post, **body.model_dump()}
+
+    return append("post.updated", {"post": post, **body.model_dump()}, idempotency_key, build)
 
 
 @router.get("/status")

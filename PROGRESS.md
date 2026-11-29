@@ -74,3 +74,14 @@
 **Not done:** reviews and careers pages, real accounts and payments, public hosting, automatic tests on push.
 
 **Not tested:** a real television, other browsers, real phones, screen readers. Sound was checked for starting and stopping, not listened to.
+
+## 2026-11-29: seventh web release
+**Done**
+- New visual identity, rebuilt home page, redesigned challenge tabs, controls, picker and sliders.
+- Coloured sky, mascot, continuing music, welcome note, progress page, community updates, pagination, study plan.
+- Footer with ownership and credits; theme and language buttons the same size.
+- 278 unit tests pass. 1774 browser checks of new features and layout, and 70 checks of earlier flows, passed in headless Edge.
+
+**Not tested:** a real television, other browsers (bevelled corners and sliders may differ), real phones, screen readers. Sound was checked by program state, not by ear.
+
+**Not done:** public hosting, so visitors cannot reach the site yet; reviews and careers pages; real accounts and payments; automatic tests on push. New Malay and Japanese text needs a fluent reader.

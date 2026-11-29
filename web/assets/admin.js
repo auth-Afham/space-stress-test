@@ -4,6 +4,8 @@ import { element } from "/assets/catalog.js";
 import { bars, tiles } from "/assets/charts.js";
 import { FLOWS, INTEGRATIONS, OPERATIONS } from "/assets/flows.js";
 import { EGG_GUIDE } from "/assets/eggs.js";
+import { pagedList } from "/assets/pager.js";
+import { POST_TAGS, postCard } from "/assets/post.js";
 import { initSwitcher } from "/assets/tabs.js";
 
 const STORE = "admin-key"; // session storage: gone when the tab closes
@@ -137,18 +139,22 @@ const showOverview = guard(async () => {
   );
 });
 
-function drawEntries() {
+const ledgerPages = pagedList($("#entries"), {
+  perPage: 10,
+  label: "ledger entries",
+  render: (shown) => table(["No.", "Time (UTC)", "Kind", "Details", "Hash"], shown.map((entry) => [
+    entry.seq, entry.time.replace("T", " ").slice(0, 19), entry.kind,
+    Object.entries(entry.data).filter(([, v]) => v !== null && v !== "")
+      .map(([k, v]) => `${k}: ${String(v).length > 80 ? `${String(v).slice(0, 80)}…` : v}`).join("; "),
+    entry.hash.slice(0, 12),
+  ])),
+});
+
+function drawEntries(reset = false) {
   const words = $("#ledger-search").value.toLowerCase();
   const found = entries.filter((entry) => `${entry.seq} ${entry.kind} ${JSON.stringify(entry.data)}`.toLowerCase().includes(words));
-  $("#entries").replaceChildren(
-    found.length
-      ? table(["No.", "Time (UTC)", "Kind", "Details", "Hash"], found.map((entry) => [
-          entry.seq, entry.time.replace("T", " ").slice(0, 19), entry.kind,
-          Object.entries(entry.data).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${k}: ${v}`).join("; "),
-          entry.hash.slice(0, 12),
-        ]))
-      : element("p", entries.length ? "No entry matches." : "The ledger is empty."),
-  );
+  if (found.length) ledgerPages.show(found, { reset });
+  else $("#entries").replaceChildren(element("p", entries.length ? "No entry matches." : "The ledger is empty."));
 }
 
 const showLedger = guard(async () => {
@@ -165,32 +171,43 @@ const showLedger = guard(async () => {
   drawEntries();
 });
 
-function drawLeads() {
+const leadPages = pagedList($("#lead-list"), {
+  perPage: 6,
+  label: "leads",
+  render(shown) {
+    const list = element("ul", "", "stack");
+    list.append(...shown.map(leadCard));
+    return list;
+  },
+});
+
+function leadCard(lead) {
+  const item = element("li", "", "card");
+  const form = element("form", "", "actions");
+  const status = element("select");
+  status.name = "status";
+  status.setAttribute("aria-label", `Status of ${lead.tracking}`);
+  for (const value of ["new", "contacted", "quoted", "won", "lost"]) status.append(new Option(value, value, false, value === lead.status));
+  const note = element("input");
+  Object.assign(note, { name: "note", maxLength: 200, placeholder: "Note (optional)" });
+  note.setAttribute("aria-label", `Note for ${lead.tracking}`);
+  form.append(status, note, element("button", "Update"));
+  form.addEventListener("submit", guard(async (event) => {
+    event.preventDefault();
+    await send(`/leads/${encodeURIComponent(lead.tracking)}`, { status: status.value, note: note.value });
+    await showLeads();
+  }));
+  item.append(element("h2", `${lead.tracking} · ${lead.organisation}`),
+    element("p", `${lead.source} · ${lead.status} · updated ${lead.updated.slice(0, 10)}`, "muted"), form);
+  return item;
+}
+
+function drawLeads(reset = false) {
   const words = $("#lead-search").value.toLowerCase();
   const wanted = $("#lead-filter").value;
   const found = leads.filter((lead) => (!wanted || lead.status === wanted) && `${lead.tracking} ${lead.organisation}`.toLowerCase().includes(words));
-  $("#lead-list").replaceChildren(
-    ...(found.length ? found.map((lead) => {
-      const item = element("li", "", "card");
-      const form = element("form", "", "actions");
-      const status = element("select");
-      status.name = "status";
-      status.setAttribute("aria-label", `Status of ${lead.tracking}`);
-      for (const value of ["new", "contacted", "quoted", "won", "lost"]) status.append(new Option(value, value, false, value === lead.status));
-      const note = element("input");
-      Object.assign(note, { name: "note", maxLength: 200, placeholder: "Note (optional)" });
-      note.setAttribute("aria-label", `Note for ${lead.tracking}`);
-      form.append(status, note, element("button", "Update"));
-      form.addEventListener("submit", guard(async (event) => {
-        event.preventDefault();
-        await send(`/leads/${encodeURIComponent(lead.tracking)}`, { status: status.value, note: note.value });
-        await showLeads();
-      }));
-      item.append(element("h2", `${lead.tracking} · ${lead.organisation}`),
-        element("p", `${lead.source} · ${lead.status} · updated ${lead.updated.slice(0, 10)}`, "muted"), form);
-      return item;
-    }) : [element("li", leads.length ? "No lead matches." : "No leads yet.")]),
-  );
+  if (found.length) leadPages.show(found, { reset });
+  else $("#lead-list").replaceChildren(element("p", leads.length ? "No lead matches." : "No leads yet."));
 }
 
 const showLeads = guard(async () => {
@@ -222,20 +239,103 @@ const showServices = guard(async () => {
   }));
 });
 
-function drawRequests() {
+const requestPages = pagedList($("#requests"), {
+  perPage: 15,
+  label: "requests",
+  render: (shown) => table(["Time (UTC)", "Method", "Path", "Result", "ms"], shown.map((r) => [r.time.replace("T", " ").slice(0, 19), r.method, r.path, r.status, r.ms])),
+});
+
+function drawRequests(reset = false) {
   const words = $("#log-search").value.toLowerCase();
   const found = requests.filter((r) => r.path.toLowerCase().includes(words));
-  $("#requests").replaceChildren(
-    found.length
-      ? table(["Time (UTC)", "Method", "Path", "Result", "ms"], found.map((r) => [r.time.replace("T", " ").slice(0, 19), r.method, r.path, r.status, r.ms]))
-      : element("p", "No matching requests."),
-  );
+  if (found.length) requestPages.show(found, { reset });
+  else $("#requests").replaceChildren(element("p", "No matching requests."));
 }
 
 const showLogs = guard(async () => {
   requests = (await api(`/logs?limit=500&errors_only=${$("#errors-only").checked}`)).requests;
   drawRequests();
 });
+
+/* ---------- Community posts ---------- */
+
+let posts = [];
+let editing = null; // the number of the post being changed, or null for a new one
+const postForm = $("#post");
+
+const draft = () => ({ title: postForm.elements.title.value, body: postForm.elements.body.value, tag: postForm.elements.tag.value });
+
+function preview() {
+  $("#post-count").textContent = postForm.elements.body.value.length;
+  $("#post-preview").replaceChildren(postCard({ ...draft(), published: new Date().toISOString() }, "div"));
+}
+
+function edit(post) {
+  editing = post?.post ?? null;
+  postForm.reset();
+  if (post) for (const name of ["title", "body", "tag"]) postForm.elements[name].value = post[name];
+  $("#post-heading").textContent = post ? `Editing ${post.post} (${post.status})` : "New community update";
+  $("#post-new").hidden = !post;
+  preview();
+}
+
+async function save(path, body) {
+  const reply = await send(path, body);
+  await showCommunity();
+  return reply;
+}
+
+const postPages = pagedList($("#post-list"), {
+  perPage: 5,
+  label: "posts",
+  render(shown) {
+    const list = element("ul", "", "stack");
+    list.append(...shown.map((post) => {
+      const item = element("li", "", "card");
+      const actions = element("div", "", "actions");
+      const button = (text, action) => {
+        const node = element("button", text);
+        node.type = "button";
+        node.addEventListener("click", guard(action));
+        actions.append(node);
+      };
+      button("Edit", async () => {
+        edit(post);
+        postForm.scrollIntoView({ block: "start" });
+        postForm.elements.title.focus({ preventScroll: true });
+      });
+      const move = (status) => async () => {
+        const { title, body, tag } = post;
+        await save(`/posts/${post.post}`, { title, body, tag, status });
+        if (editing === post.post) edit(null);
+      };
+      if (post.status === "published") button("Unpublish", move("draft"));
+      if (post.status !== "archived") button("Archive", move("archived"));
+      item.append(element("h2", post.title),
+        element("p", `${post.post} · ${post.status} · ${POST_TAGS[post.tag]} · updated ${post.updated.slice(0, 10)}`, "muted"), actions);
+      return item;
+    }));
+    return list;
+  },
+});
+
+const showCommunity = guard(async () => {
+  posts = (await api("/posts")).posts;
+  if (posts.length) postPages.show(posts);
+  else $("#post-list").replaceChildren(element("p", "No posts yet. Write your first one above."));
+});
+
+postForm.addEventListener("input", preview);
+$("#post-new").addEventListener("click", () => edit(null));
+postForm.addEventListener("submit", guard(async (event) => {
+  event.preventDefault();
+  const status = event.submitter?.value ?? "draft";
+  const number = editing;
+  const reply = await save(number ? `/posts/${number}` : "/posts", { ...draft(), status });
+  $("#message").textContent = `${reply.entry.data.post} ${status === "published" ? "published" : "saved as a draft"} (entry ${reply.entry.seq}).`;
+  edit(null);
+}));
+preview();
 
 function showReference() {
   const steps = (list) => {
@@ -256,7 +356,7 @@ function showReference() {
   );
 }
 
-const VIEWS = { overview: showOverview, ledger: showLedger, leads: showLeads, services: showServices, logs: showLogs };
+const VIEWS = { overview: showOverview, ledger: showLedger, community: showCommunity, leads: showLeads, services: showServices, logs: showLogs };
 
 /* ---------- Sign in and out ---------- */
 
@@ -322,10 +422,10 @@ $("#lead").addEventListener("submit", guard(async (event) => {
   event.target.reset();
   await showLeads();
 }));
-$("#ledger-search").addEventListener("input", drawEntries);
-$("#lead-search").addEventListener("input", drawLeads);
-$("#lead-filter").addEventListener("change", drawLeads);
-$("#log-search").addEventListener("input", drawRequests);
+$("#ledger-search").addEventListener("input", () => drawEntries(true));
+$("#lead-search").addEventListener("input", () => drawLeads(true));
+$("#lead-filter").addEventListener("change", () => drawLeads(true));
+$("#log-search").addEventListener("input", () => drawRequests(true));
 $("#errors-only").addEventListener("change", showLogs);
 $("#refresh").addEventListener("click", showLogs);
 

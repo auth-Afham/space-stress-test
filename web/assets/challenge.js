@@ -2,7 +2,9 @@ import { recordRun } from "/assets/activity.js";
 import { LEVELS, codeKey, element, loadChallenges, read, solvedKey, statusOf, write } from "/assets/catalog.js";
 import { DOCS } from "/assets/docs.js";
 import { icon } from "/assets/icons.js";
+import { pageOf, pager } from "/assets/pager.js";
 import { confetti } from "/assets/particles.js";
+import { paintRange } from "/assets/range.js";
 import { enableArrowKeys, selectTab } from "/assets/tabs.js";
 
 const RUN_LIMIT_MS = 10000;
@@ -10,6 +12,7 @@ const SLOW_LOAD_MS = 15000; // say that a download is slow
 const LOAD_LIMIT_MS = 60000; // explain, and offer to retry
 const MODE_KEY = "layout-mode";
 const NARROW = matchMedia("(max-width: 860px)");
+const PICKER_PAGE = 4; // challenges on one page of the picker
 
 const $ = (selector) => document.querySelector(selector);
 const code = $("#code");
@@ -56,10 +59,11 @@ function drawPanels() {
     pane.hidden = pane.id !== (current === "single" ? panels.single : panels[pane.dataset.side]);
   }
   const toggle = $("#mode");
-  const label = current === "single" ? "Switch to split view" : "Switch to single view";
-  toggle.innerHTML = icon(current === "single" ? "split" : "single");
-  toggle.title = label;
-  toggle.setAttribute("aria-label", label);
+  const short = current === "single" ? "Split" : "Single";
+  toggle.innerHTML = icon(current === "single" ? "split" : "single"); // fixed markup
+  toggle.append(element("span", short, "label"));
+  toggle.title = `Switch to ${short.toLowerCase()} view`;
+  toggle.setAttribute("aria-label", toggle.title);
 }
 
 function show(id) {
@@ -360,6 +364,7 @@ function buildSliders() {
     Object.assign(input, { type: "range", min: control.min, max: control.max, step: control.step });
     input.dataset.param = control.param;
     input.value = challenge.starter[control.param];
+    paintRange(input);
     output.textContent = `${input.value} ${control.unit}`;
     input.addEventListener("input", () => {
       output.textContent = `${input.value} ${control.unit}`;
@@ -367,7 +372,10 @@ function buildSliders() {
     input.addEventListener("change", () => {
       if (setArgument(control.param, input.value)) run();
     });
-    row.append(element("span", control.label), input, output);
+    const ends = element("span", "", "ends");
+    ends.setAttribute("aria-hidden", "true");
+    ends.append(element("span", String(control.min)), element("span", String(control.max)));
+    row.append(element("span", control.label), input, output, ends);
     return row;
   });
   if (challenge.kind === "beam") {
@@ -391,6 +399,7 @@ function syncControls(params) {
   for (const control of challenge.controls) {
     const input = document.querySelector(`[data-param="${control.param}"]`);
     input.value = params[control.param];
+    paintRange(input);
     input.nextElementSibling.textContent = `${params[control.param]} ${control.unit}`;
   }
   const material = $("#material");
@@ -432,8 +441,17 @@ $("#unpin").addEventListener("click", () => {
   pinned = null;
   compare();
 });
-$("#vibrate").addEventListener("change", (event) => view?.setVibrate(event.target.checked));
-$("#daylight").addEventListener("change", (event) => view?.setDaylight(event.target.checked));
+const pressed = (button) => $(button).getAttribute("aria-pressed") === "true";
+const press = (button, on) => $(button).setAttribute("aria-pressed", String(on));
+$("#vibrate").addEventListener("click", () => {
+  press("#vibrate", !pressed("#vibrate"));
+  view?.setVibrate(pressed("#vibrate"));
+});
+$("#daylight").addEventListener("click", () => {
+  press("#daylight", !pressed("#daylight"));
+  view?.setDaylight(pressed("#daylight"));
+});
+$("#recentre").addEventListener("click", () => view?.recentre());
 
 /* ---------- Start ---------- */
 
@@ -448,44 +466,88 @@ function paragraph(title, text, tag = "p") {
 const panel = $("#picker-panel");
 const pickButton = $("#pick");
 
+let level = ""; // the level shown in the picker; empty means all
+let pickerPage = 1;
+
+const inOrder = () => LEVELS.flatMap((name) => all.filter((item) => item.level === name));
+
+function matching() {
+  const wanted = $("#picker-search").value.trim().toLowerCase();
+  return inOrder().filter((item) => (!level || item.level === level) && `${item.title} ${item.topic} ${item.level}`.toLowerCase().includes(wanted));
+}
+
 function openPicker(open) {
   panel.hidden = !open;
   pickButton.setAttribute("aria-expanded", String(open));
-  if (open) {
-    $("#picker-search").value = "";
-    listChoices("");
-    $("#picker-search").focus();
-  }
+  if (!open) return;
+  $("#picker-search").value = "";
+  level = "";
+  // Open on the page holding the current challenge.
+  pickerPage = Math.floor(Math.max(0, inOrder().findIndex((item) => item.id === challenge?.id)) / PICKER_PAGE) + 1;
+  drawLevels();
+  listChoices();
+  $("#picker-search").focus();
 }
 
-function listChoices(query) {
-  const wanted = query.trim().toLowerCase();
-  const groups = LEVELS.map((level) => {
-    const found = all.filter((item) => item.level === level && `${item.title} ${item.topic} ${item.level}`.toLowerCase().includes(wanted));
-    if (!found.length) return null;
-    const group = element("div");
-    group.append(element("p", level, "muted"));
-    for (const item of found) {
-      const choice = element("button", "", "choice");
-      choice.type = "button";
-      choice.dataset.id = item.id;
-      if (item.id === challenge?.id) choice.setAttribute("aria-current", "true");
-      const done = statusOf(item.id);
-      choice.append(element("span", item.title), element("small", done.startsWith("Solved") ? (done === "Solved" ? "✔" : "★") : item.topic));
-      choice.addEventListener("click", () => {
-        openPicker(false);
-        switchTo(item.id);
-        pickButton.focus();
+function drawLevels() {
+  $("#picker-levels").replaceChildren(
+    ...["", ...LEVELS].map((name) => {
+      const button = element("button", name || "All");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(name === level));
+      button.addEventListener("click", (event) => {
+        event.stopPropagation(); // redrawing removes the button before outside-click checks run
+        level = name;
+        pickerPage = 1;
+        drawLevels();
+        listChoices();
+        $("#picker-levels [aria-pressed=true]").focus();
       });
-      group.append(choice);
-    }
-    return group;
-  }).filter(Boolean);
-  $("#picker-list").replaceChildren(...(groups.length ? groups : [element("p", "No challenge matches that search.")]));
+      return button;
+    }),
+  );
+}
+
+function choiceFor(item) {
+  const choice = element("button", "", "choice");
+  choice.type = "button";
+  choice.dataset.id = item.id;
+  choice.dataset.topic = item.topic;
+  if (item.id === challenge?.id) choice.setAttribute("aria-current", "true");
+  const picture = element("img");
+  Object.assign(picture, { src: `/assets/img/${item.id}.svg`, alt: "", width: 400, height: 240 });
+  const words = element("span");
+  words.append(element("strong", item.title), element("small", `${item.level} · ${item.topic}`));
+  const done = statusOf(item.id);
+  const mark = element("span", done.startsWith("Solved") ? (done === "Solved" ? "✔" : "★") : "", "pass");
+  mark.title = done;
+  choice.append(picture, words, mark);
+  choice.addEventListener("click", () => {
+    openPicker(false);
+    switchTo(item.id);
+    pickButton.focus();
+  });
+  return choice;
+}
+
+function listChoices() {
+  const view = pageOf(matching(), PICKER_PAGE, pickerPage);
+  pickerPage = view.page;
+  const count = pager(view, "challenges", (page) => {
+    pickerPage = page;
+    listChoices();
+    $('#picker-list [aria-current="page"]')?.focus();
+  });
+  $("#picker-list").replaceChildren(
+    ...(view.items.length ? [...view.items.map(choiceFor), count] : [element("p", "No challenge matches that search.")]),
+  );
 }
 
 pickButton.addEventListener("click", () => openPicker(panel.hidden));
-$("#picker-search").addEventListener("input", (event) => listChoices(event.target.value));
+$("#picker-search").addEventListener("input", () => {
+  pickerPage = 1;
+  listChoices();
+});
 document.addEventListener("click", (event) => {
   if (!panel.hidden && !event.target.closest(".picker")) openPicker(false);
 });
@@ -497,7 +559,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 function neighbour(step) {
-  const ordered = LEVELS.flatMap((level) => all.filter((item) => item.level === level));
+  const ordered = inOrder();
   const index = ordered.findIndex((item) => item.id === challenge?.id);
   return ordered[(index + step + ordered.length) % ordered.length];
 }
@@ -547,8 +609,8 @@ function openChallenge(id) {
     paragraph("Limits", docs.limits),
   );
   $("#view-note").textContent = docs.view;
-  $("#vibrate-label").hidden = challenge.kind !== "beam";
-  $("#vibrate").checked = false;
+  $("#vibrate").hidden = challenge.kind !== "beam";
+  press("#vibrate", false);
   view?.setVibrate(false);
   starter = starterCode(challenge);
   // Code saved by the first release used a different key.
@@ -575,8 +637,9 @@ async function start() {
       view = createView($("#view"));
       clearTimeout(slowView);
       $("#view-status").hidden = true;
-      view.setVibrate($("#vibrate").checked);
-      view.setDaylight($("#daylight").checked);
+      view.setVibrate(pressed("#vibrate"));
+      view.setDaylight(pressed("#daylight"));
+      $("#recentre").disabled = false;
       if (last?.ok) draw(last.report);
     })
     .catch((error) => {

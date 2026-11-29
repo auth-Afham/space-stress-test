@@ -8,11 +8,12 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/tabs.js"></script>
 </head>
 <body>
   <site-header></site-header>
   <main class="brochure">
-    <section class="band hero">
+    <section class="hero">
       <div>
         <h1 data-i18n="home.title">Can your design survive?</h1>
         <p class="lead" data-i18n="home.lead">Design brackets, rovers, satellites and telescopes with code or sliders, and find out whether they work and why.</p>
@@ -28,91 +29,168 @@
       </figure>
     </section>
 
-    <h2 class="band-title" data-i18n="home.missions">Pick your mission</h2>
-    <section class="band split">
-      <figure>
-        <img src="/assets/img/mars-rover.jpg" width="1280" height="941" alt="NASA's Perseverance rover on Mars">
-        <figcaption>Photo: NASA/JPL-Caltech/MSSS</figcaption>
-      </figure>
-      <div>
-        <h3 data-i18n="home.structures.title">Structures and rovers</h3>
-        <p data-i18n="home.structures.text">Stiffen a bracket, shave off mass, and keep a rover upright on a slope.</p>
-        <a class="button" href="/challenge.html?id=ruler-bend" data-i18n="home.open">Try it now</a>
+    <section class="tinted">
+      <div class="head">
+        <h2 data-i18n="home.missions">Pick your mission</h2>
+        <p data-i18n="home.missions.sub">Four kinds of problem. Choose one and have a go.</p>
       </div>
-    </section>
-    <section class="band split flip">
-      <img class="picture" src="/assets/img/park-satellite.svg" width="400" height="240" alt="">
-      <div>
-        <h3 data-i18n="home.satellites.title">Satellites and telescopes</h3>
-        <p data-i18n="home.satellites.text">Park a satellite, keep its lights on, and see sharper than Hubble.</p>
-        <a class="button" href="/challenge.html?id=park-satellite" data-i18n="home.open">Try it now</a>
+      <div class="switch-row">
+        <div class="segmented" data-switcher role="tablist" aria-label="Missions">
+          <button type="button" role="tab" data-pane="m-structures" data-i18n="home.structures.title">Structures and rovers</button>
+          <button type="button" role="tab" data-pane="m-satellites" data-i18n="home.satellites.title">Satellites and telescopes</button>
+          <button type="button" role="tab" data-pane="m-deep" data-i18n="home.deep.title">Deep space</button>
+          <button type="button" role="tab" data-pane="m-drones" data-i18n="home.drones.title">Mars drones</button>
+        </div>
       </div>
-    </section>
-    <section class="band split">
-      <img class="picture" src="/assets/img/voyager-call.svg" width="400" height="240" alt="">
-      <div>
-        <h3 data-i18n="home.deep.title">Deep space</h3>
-        <p data-i18n="home.deep.text">Send data home from Voyager 1's distance with a limited dish and power.</p>
-        <a class="button" href="/challenge.html?id=voyager-call" data-i18n="home.open">Try it now</a>
+      <div class="split" id="m-structures" role="tabpanel" aria-label="Structures and rovers">
+        <figure>
+          <img src="/assets/img/mars-rover.jpg" width="1280" height="941" alt="NASA's Perseverance rover on Mars">
+          <figcaption>Photo: NASA/JPL-Caltech/MSSS</figcaption>
+        </figure>
+        <div>
+          <h3 data-i18n="home.structures.title">Structures and rovers</h3>
+          <p data-i18n="home.structures.text">Stiffen a bracket, shave off mass, and keep a rover upright on a slope.</p>
+          <a class="button primary" href="/challenge.html?id=ruler-bend" data-i18n="home.open">Try it now</a>
+        </div>
       </div>
-    </section>
-
-    <section class="band tinted">
-      <h2 data-i18n="home.how">How it works</h2>
-      <ol class="timeline">
-        <li><i data-icon="sliders"></i><div><h3 data-i18n="home.change.title">1. Change</h3><p data-i18n="home.change.text">Change dimensions in Python or with sliders.</p></div></li>
-        <li><i data-icon="play"></i><div><h3 data-i18n="home.run.title">2. Run</h3><p data-i18n="home.run.text">Python runs on your own device. Your code isn't uploaded.</p></div></li>
-        <li><i data-icon="check"></i><div><h3 data-i18n="home.check.title">3. Check</h3><p data-i18n="home.check.text">Compare with the targets, view it in 3D, and ask the helper why it failed.</p></div></li>
-      </ol>
-    </section>
-
-    <section class="band split">
-      <img class="picture" src="/assets/img/sharper-than-hubble.svg" width="400" height="240" alt="">
-      <div>
-        <h2 data-i18n="home.learn.title">Learn while you build</h2>
-        <ul class="ticks">
-          <li><i data-icon="check"></i><span data-i18n="home.learn.simple">Every challenge is explained in simple words.</span></li>
-          <li><i data-icon="check"></i><span data-i18n="home.learn.matrix">A learning matrix shows which ideas you have practised.</span></li>
-          <li><i data-icon="check"></i><span data-i18n="home.learn.compare">Pin one design and compare it with the next.</span></li>
-        </ul>
-        <a class="button" href="/matrix.html" data-i18n="home.learn.cta">Open the matrix</a>
+      <div class="split" id="m-satellites" role="tabpanel" aria-label="Satellites and telescopes" hidden>
+        <img class="picture" src="/assets/img/park-satellite.svg" width="400" height="240" alt="">
+        <div>
+          <h3 data-i18n="home.satellites.title">Satellites and telescopes</h3>
+          <p data-i18n="home.satellites.text">Park a satellite, keep its lights on, and see sharper than Hubble.</p>
+          <a class="button primary" href="/challenge.html?id=park-satellite" data-i18n="home.open">Try it now</a>
+        </div>
       </div>
-    </section>
-
-    <section class="band tinted">
-      <h2 data-i18n="home.honest.title">Honest by design</h2>
-      <ul class="ticks">
-        <li><i data-icon="file"></i><span data-i18n="home.honest.formulas">Results come from textbook formulas, with their limits listed.</span></li>
-        <li><i data-icon="warning"></i><span data-i18n="home.honest.refuse">If inputs are outside a formula's range, you are told why.</span></li>
-        <li><i data-icon="info"></i><span data-i18n="home.honest.demo">This is a demonstration: nothing is sold and no result is fit for real hardware.</span></li>
-      </ul>
-    </section>
-
-    <section class="band split flip">
-      <img class="picture" src="/assets/img/report.svg" width="400" height="240" alt="">
-      <div>
-        <h2 data-i18n="home.plans.title">Example plans</h2>
-        <p data-i18n="home.plans.text">Try a simulated sign-up and payment flow. No money moves.</p>
-        <a class="button" href="/pricing.html" data-i18n="home.plans.cta">See the plans</a>
+      <div class="split" id="m-deep" role="tabpanel" aria-label="Deep space" hidden>
+        <img class="picture" src="/assets/img/voyager-call.svg" width="400" height="240" alt="">
+        <div>
+          <h3 data-i18n="home.deep.title">Deep space</h3>
+          <p data-i18n="home.deep.text">Send data home from Voyager 1's distance with a limited dish and power.</p>
+          <a class="button primary" href="/challenge.html?id=voyager-call" data-i18n="home.open">Try it now</a>
+        </div>
       </div>
-    </section>
-    <section class="band split">
-      <img class="picture" src="/assets/img/mesh.svg" width="400" height="240" alt="">
-      <div>
-        <h2 data-i18n="home.next.title">What's coming</h2>
-        <p data-i18n="home.next.text">Finite element analysis of your own designs is planned.</p>
-        <a class="button" href="/roadmap.html" data-i18n="home.next.cta">Read the roadmap</a>
+      <div class="split" id="m-drones" role="tabpanel" aria-label="Mars drones" hidden>
+        <img class="picture" src="/assets/img/mars-lift.svg" width="400" height="240" alt="">
+        <div>
+          <h3 data-i18n="home.drones.title">Mars drones</h3>
+          <p data-i18n="home.drones.text">Lift off in thin air, then trade rotor size against battery weight to stay up.</p>
+          <a class="button primary" href="/challenge.html?id=mars-lift" data-i18n="home.open">Try it now</a>
+        </div>
       </div>
     </section>
 
-    <section class="band">
-      <h2 data-i18n="home.faq.title">Common questions</h2>
-      <details class="card"><summary data-i18n="home.faq.q1">Do I need to install anything?</summary><p data-i18n="home.faq.a1">No. Your browser downloads Python on the first visit.</p></details>
-      <details class="card"><summary data-i18n="home.faq.q2">Is it free?</summary><p data-i18n="home.faq.a2">Yes. Every challenge works without an account.</p></details>
-      <details class="card"><summary data-i18n="home.faq.q3">Are the accounts real?</summary><p data-i18n="home.faq.a3">No. Demo accounts are stored in your browser only.</p></details>
+    <section>
+      <div class="head">
+        <h2 data-i18n="home.how">How it works</h2>
+        <p data-i18n="home.how.sub">Three steps, all on your own device.</p>
+      </div>
+      <div class="split">
+        <img class="picture" src="/assets/img/bracket-lightweight.svg" width="400" height="240" alt="">
+        <ol class="timeline">
+          <li><i data-icon="sliders"></i><div><h3 data-i18n="home.change.title">1. Change</h3><p data-i18n="home.change.text">Change dimensions in Python or with sliders.</p></div></li>
+          <li><i data-icon="play"></i><div><h3 data-i18n="home.run.title">2. Run</h3><p data-i18n="home.run.text">Python runs on your own device. Your code isn't uploaded.</p></div></li>
+          <li><i data-icon="check"></i><div><h3 data-i18n="home.check.title">3. Check</h3><p data-i18n="home.check.text">Compare with the targets, view it in 3D, and ask the helper why it failed.</p></div></li>
+        </ol>
+      </div>
     </section>
 
-    <section class="band final">
+    <section class="tinted">
+      <div class="head">
+        <h2 data-i18n="home.trust">Learn it, and trust it</h2>
+        <p data-i18n="home.trust.sub">Plain explanations, and honest limits.</p>
+      </div>
+      <div class="switch-row">
+        <div class="segmented" data-switcher role="tablist" aria-label="Learning and honesty">
+          <button type="button" role="tab" data-pane="t-learn" data-i18n="home.learn.title">Learn while you build</button>
+          <button type="button" role="tab" data-pane="t-honest" data-i18n="home.honest.title">Honest by design</button>
+        </div>
+      </div>
+      <div class="split" id="t-learn" role="tabpanel" aria-label="Learn while you build">
+        <img class="picture" src="/assets/img/sharper-than-hubble.svg" width="400" height="240" alt="">
+        <div>
+          <ul class="ticks">
+            <li><i data-icon="check"></i><span data-i18n="home.learn.simple">Every challenge is explained in simple words.</span></li>
+            <li><i data-icon="check"></i><span data-i18n="home.learn.matrix">A learning matrix shows which ideas you have practised.</span></li>
+            <li><i data-icon="check"></i><span data-i18n="home.learn.compare">Pin one design and compare it with the next.</span></li>
+          </ul>
+          <a class="button" href="/matrix.html" data-i18n="home.learn.cta">Open the matrix</a>
+        </div>
+      </div>
+      <div class="split" id="t-honest" role="tabpanel" aria-label="Honest by design" hidden>
+        <img class="picture" src="/assets/img/rover-slope.svg" width="400" height="240" alt="">
+        <div>
+          <ul class="ticks">
+            <li><i data-icon="file"></i><span data-i18n="home.honest.formulas">Results come from textbook formulas, with their limits listed.</span></li>
+            <li><i data-icon="warning"></i><span data-i18n="home.honest.refuse">If inputs are outside a formula's range, you are told why.</span></li>
+            <li><i data-icon="info"></i><span data-i18n="home.honest.demo">This is a demonstration: nothing is sold and no result is fit for real hardware.</span></li>
+          </ul>
+          <a class="button" href="/roadmap.html" data-i18n="home.next.cta">Read the roadmap</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="head">
+        <h2 data-i18n="home.behind">Behind the project</h2>
+        <p data-i18n="home.behind.sub">Built to learn in the open. Employers and curious visitors welcome!</p>
+      </div>
+      <div class="split">
+        <figure>
+          <img src="/assets/img/earth.jpg" width="640" height="640" alt="Earth seen from space">
+          <figcaption>Image: NASA/Goddard Space Flight Center/Reto Stöckli</figcaption>
+        </figure>
+        <div>
+          <p class="lead" data-i18n="home.behind.text">I'm Afham, and this is where I practise. With a lot of work, one day (not soon) it could become a real service. First I have to earn that, one skill at a time.</p>
+          <ul class="ticks">
+            <li><i data-icon="chart"></i><span data-i18n="home.behind.proof">My review and study numbers are published as they are, zeros included.</span></li>
+            <li><i data-icon="code"></i><span data-i18n="home.behind.ai">Built with AI assistance. Understanding and improving it is my part.</span></li>
+          </ul>
+          <div class="actions">
+            <a class="button primary" href="/progress.html" data-i18n="home.behind.progress">See my progress</a>
+            <a class="button" href="https://github.com/auth-Afham" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tinted">
+      <div class="head">
+        <h2 data-i18n="home.ahead">Plans and what's next</h2>
+      </div>
+      <div class="switch-row">
+        <div class="segmented" data-switcher role="tablist" aria-label="Plans and what's next">
+          <button type="button" role="tab" data-pane="a-plans" data-i18n="home.plans.title">Example plans</button>
+          <button type="button" role="tab" data-pane="a-next" data-i18n="home.next.title">What's coming</button>
+        </div>
+      </div>
+      <div class="split" id="a-plans" role="tabpanel" aria-label="Example plans">
+        <img class="picture" src="/assets/img/report.svg" width="400" height="240" alt="">
+        <div>
+          <p data-i18n="home.plans.text">Try a simulated sign-up and payment flow. No money moves.</p>
+          <a class="button" href="/pricing.html" data-i18n="home.plans.cta">See the plans</a>
+        </div>
+      </div>
+      <div class="split" id="a-next" role="tabpanel" aria-label="What's coming" hidden>
+        <img class="picture" src="/assets/img/mesh.svg" width="400" height="240" alt="">
+        <div>
+          <p data-i18n="home.next.text">Finite element analysis of your own designs is planned.</p>
+          <a class="button" href="/roadmap.html" data-i18n="home.next.cta">Read the roadmap</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="head">
+        <h2 data-i18n="home.faq.title">Common questions</h2>
+      </div>
+      <div class="questions">
+        <details class="card"><summary data-i18n="home.faq.q1">Do I need to install anything?</summary><p data-i18n="home.faq.a1">No. Your browser downloads Python on the first visit.</p></details>
+        <details class="card"><summary data-i18n="home.faq.q2">Is it free?</summary><p data-i18n="home.faq.a2">Yes. Every challenge works without an account.</p></details>
+        <details class="card"><summary data-i18n="home.faq.q3">Are the accounts real?</summary><p data-i18n="home.faq.a3">No. Demo accounts are stored in your browser only.</p></details>
+      </div>
+    </section>
+
+    <section class="tinted final">
       <h2 data-i18n="home.final.title">Ready to test your first design?</h2>
       <a class="button primary large" href="/challenges.html" data-i18n="home.browse">Browse challenges</a>
     </section>

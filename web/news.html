@@ -13,9 +13,19 @@
   <site-header></site-header>
   <main>
     <h1><i data-icon="news"></i>News and updates</h1>
-    <p id="updated" class="muted">Loading…</p>
     <p>News about this project only. It doesn't collect outside news.</p>
-    <div class="stack" id="news"></div>
+    <div class="segmented" id="feeds" role="tablist" aria-label="News feeds">
+      <button type="button" role="tab" data-pane="project"><i data-icon="news"></i>Project news</button>
+      <button type="button" role="tab" data-pane="community"><i data-icon="chat"></i>Community updates</button>
+    </div>
+    <section id="project" role="tabpanel" aria-label="Project news">
+      <p id="updated" class="muted">Loading…</p>
+      <div class="stack" id="news"></div>
+    </section>
+    <section id="community" role="tabpanel" aria-label="Community updates" hidden>
+      <p id="community-note" class="muted">Loading…</p>
+      <div id="posts"></div>
+    </section>
   </main>
   <site-footer></site-footer>
 </body>

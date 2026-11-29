@@ -1,5 +1,6 @@
 import { TRACKS, syncSound } from "/assets/audio.js";
 import { read, write } from "/assets/catalog.js";
+import { paintRange } from "/assets/range.js";
 import { resetSettings, setSetting, settings } from "/assets/prefs.js";
 
 const form = document.getElementById("settings");
@@ -14,11 +15,12 @@ function fill() {
     if (!field.name || field.name === "layout") continue;
     if (field.type === "checkbox") field.checked = current[field.name];
     else field.value = current[field.name];
+    if (field.type === "range") paintRange(field);
   }
   form.elements.layout.value = read("layout-mode") === "single" ? "single" : "split";
   note.textContent = current.sound === "off"
     ? "Sound is off. It is made in your browser as you listen."
-    : "Sound starts after you click or press a key on each page, as browsers require.";
+    : "The music carries on from page to page. If your browser holds it back, one click or key press continues it.";
 }
 
 function saved(ok) {

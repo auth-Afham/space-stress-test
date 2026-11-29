@@ -23,11 +23,14 @@
     <div class="challenge-bar">
       <a class="back" href="/challenges.html"><i data-icon="back"></i>Challenges</a>
       <div class="picker">
-        <button type="button" class="icon-button" id="previous" aria-label="Previous challenge" title="Previous challenge" disabled><i data-icon="back"></i></button>
-        <h1><button type="button" id="pick" aria-expanded="false" aria-controls="picker-panel" title="Choose another challenge" disabled><span id="title">Loading challenge…</span><i data-icon="down"></i></button></h1>
-        <button type="button" class="icon-button" id="next" aria-label="Next challenge" title="Next challenge" disabled><i data-icon="forward"></i></button>
-        <div class="picker-panel card" id="picker-panel" hidden>
+        <div class="joined">
+          <button type="button" class="icon-button" id="previous" aria-label="Previous challenge" title="Previous challenge" disabled><i data-icon="back"></i></button>
+          <h1><button type="button" id="pick" aria-expanded="false" aria-controls="picker-panel" title="Choose another challenge" disabled><span id="title">Loading challenge…</span><i data-icon="down"></i></button></h1>
+          <button type="button" class="icon-button" id="next" aria-label="Next challenge" title="Next challenge" disabled><i data-icon="forward"></i></button>
+        </div>
+        <div class="picker-panel card" id="picker-panel" role="dialog" aria-label="Choose a challenge" hidden>
           <input type="search" id="picker-search" placeholder="Search challenges" aria-label="Search challenges">
+          <div class="segmented" id="picker-levels" role="group" aria-label="Level"></div>
           <div id="picker-list"></div>
           <p><a href="/challenges.html">Open the full list with filters</a></p>
         </div>
@@ -38,8 +41,8 @@
       <div class="toolbar" role="group" aria-label="Run controls">
         <button type="button" class="primary" id="run" disabled><i data-icon="play"></i>Run</button>
         <button type="button" class="primary" id="stop" hidden><i data-icon="stop"></i>Stop</button>
-        <button type="button" class="icon-button" id="reset" disabled aria-label="Reset to starter code" title="Reset to starter code"><i data-icon="reset"></i></button>
-        <button type="button" class="icon-button" id="mode"></button>
+        <button type="button" id="reset" disabled title="Reset to the starter code"><i data-icon="reset"></i><span class="label">Reset</span></button>
+        <button type="button" id="mode"></button>
       </div>
     </div>
 
@@ -72,9 +75,10 @@
           <p id="view-status" role="status">Loading the 3D view…</p>
           <div id="view-message" role="status" hidden><i data-icon="warning"></i><strong>No 3D shape to show</strong><span id="view-reason"></span></div>
         </div>
-        <div class="actions">
-          <label class="check" id="vibrate-label" hidden><input type="checkbox" id="vibrate"><span>Animate first mode (slowed, not to scale)</span></label>
-          <label class="check"><input type="checkbox" id="daylight"><span>Moving sunlight</span></label>
+        <div class="view-controls" role="group" aria-label="3D view controls">
+          <button type="button" class="toggle" id="vibrate" aria-pressed="false" title="Animate the first vibration mode (slowed, not to scale)" hidden><i data-icon="pulse"></i>Vibration</button>
+          <button type="button" class="toggle" id="daylight" aria-pressed="false" title="Let the sun cross the sky"><i data-icon="sun"></i>Moving sun</button>
+          <button type="button" id="recentre" title="Return to the starting viewpoint" disabled><i data-icon="target"></i>Reset view</button>
         </div>
         <p class="muted" id="view-note">Run your code to draw the design.</p>
       </section>

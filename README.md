@@ -19,6 +19,9 @@ A new challenge of an existing kind needs a picture in `web/assets/img/<id>.svg`
 
 Accounts and payments are demonstrations that live in the visitor's browser. Do not treat them as security.
 
+The site is not hosted anywhere yet, so only someone running it can see it. Fonts in
+`web/assets/fonts/` are under the SIL Open Font License; keep the licence files beside them.
+
 ## Run
 
 Needs [uv](https://docs.astral.sh/uv/). On Windows without `make`, use the commands below.
@@ -51,7 +54,8 @@ $env:ADMIN_KEY = "choose-at-least-12-characters"
 uv run uvicorn api.main:app --reload
 ```
 
-Open <http://127.0.0.1:8000/admin.html>. The ledger, leads, service states and request log are kept in
+Open <http://127.0.0.1:8000/admin.html>. Community updates written there appear on the News page.
+The ledger (which holds those posts), leads, service states and request log are kept in
 `private/admin.db`, which git ignores, so back it up yourself. One shared key can't show who did
 something, and the ledger only detects casual tampering: keep a copy of its latest hash elsewhere.
 Don't expose the admin page on a network without HTTPS.
@@ -64,11 +68,16 @@ Easter eggs are listed in `docs/EASTER_EGGS.md`.
 uv run python tools/sync_review_tracker.py
 ```
 
-Updates `private/trackers.xlsx` (git ignores it). Close it in Excel first.
+Updates `private/trackers.xlsx` (git ignores it) and `web/data/progress.json`, which the site's
+Progress page shows. The page gets counts only, never your notes. Close the workbook in Excel first.
 
 1. Run the command to refresh the file list and line counts.
 2. Read some code, then add a row in **Reading Log**: date, file, line range, minutes and what you found.
 3. Check **Code Dashboard** for today's lines, your streak and coverage.
 
 Use "Re-read" for lines you have logged before. Targets are the yellow cells on the dashboard.
+
+**Study Plan** lists each idea in the learning matrix with a task to do without help. Set your level
+(0 to 4) only after doing the task, and note the evidence. Run the command again, then commit
+`web/data/progress.json` to publish the new numbers.
 

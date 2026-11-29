@@ -30,6 +30,23 @@ export const FLOWS = [
     ],
   },
   {
+    title: "Publishing a community update",
+    steps: [
+      "The owner writes a post in admin; the page previews it as plain text.",
+      "The server checks the key, refuses email addresses and phone numbers, and records a new version in the ledger.",
+      "The public /api/posts address returns only posts whose latest version is published.",
+      "The News page shows them under Community updates.",
+    ],
+  },
+  {
+    title: "Updating the progress page",
+    steps: [
+      "The owner logs reading and study levels in private/trackers.xlsx.",
+      "uv run python -m tools.sync_review_tracker writes counts (no notes) to web/data/progress.json.",
+      "Committing that file publishes the new figures with the site.",
+    ],
+  },
+  {
     title: "Report explainer API",
     steps: [
       "A client posts a report and question to /reports/explain with the report API key.",
@@ -52,7 +69,7 @@ export const INTEGRATIONS = [
 export const OPERATIONS = [
   "Change code on your computer.",
   "Run the tests: uv run pytest.",
-  "Review the changes and log your reading in the code tracker.",
+  "Review the changes, log your reading in the tracker and sync it.",
   "Commit and push to the private GitHub repository.",
   "Not set up yet: automatic tests on push, deployment, monitoring and backups.",
   "Back up private/admin.db yourself; git ignores it.",

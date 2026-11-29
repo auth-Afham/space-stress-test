@@ -23,7 +23,7 @@ def post(path: str, body: dict, idempotency: str = "request-0001", key: str = KE
     return client.post(f"/api/admin{path}", json=body, headers={"X-Admin-Key": key, "Idempotency-Key": idempotency})
 
 
-PATHS = ["/overview", "/ledger", "/leads", "/logs", "/system"]
+PATHS = ["/overview", "/ledger", "/leads", "/posts", "/logs", "/system"]
 
 
 @pytest.mark.parametrize("path", PATHS)
@@ -147,3 +147,61 @@ def test_page_files_are_not_logged_but_missing_ones_are(signed_in: None) -> None
     client.get("/nothing-here")
     paths = {r["path"] for r in get("/logs").json()["requests"]}
     assert "/nothing-here" in paths and "/about.html" not in paths
+
+
+def community(title: str = "First light", **changes: str) -> dict:
+    return {"title": title, "body": "Pip says hello.", "tag": "update", "status": "draft", **changes}
+
+
+def public() -> list[dict]:
+    return client.get("/api/posts").json()["posts"]
+
+
+def test_only_published_posts_are_public(signed_in: None) -> None:
+    number = post("/posts", community(), "post-00001").json()["entry"]["data"]["post"]
+    assert number == "POST-0001" and public() == []
+    post(f"/posts/{number}", community(status="published"), "post-00002")
+    assert [p["title"] for p in public()] == ["First light"]
+    assert "status" not in public()[0]
+    post(f"/posts/{number}", community(status="archived"), "post-00003")
+    assert public() == []
+    assert len(admin.ledger_entries()) == 3  # every version is kept
+
+
+def test_editing_keeps_the_first_publication_date(signed_in: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(admin, "now", lambda: "2026-11-01T00:00:00+00:00")
+    post("/posts", community(status="published"), "post-00001")
+    monkeypatch.setattr(admin, "now", lambda: "2026-11-09T00:00:00+00:00")
+    post("/posts/POST-0001", community("Edited", status="published"), "post-00002")
+    (shown,) = public()
+    assert (shown["title"], shown["published"][:10], shown["updated"][:10]) == ("Edited", "2026-11-01", "2026-11-09")
+
+
+def test_newest_publication_comes_first(signed_in: None) -> None:
+    for number in (1, 2, 3):
+        post("/posts", community(f"Post {number}", status="published"), f"post-0000{number}")
+    assert [p["title"] for p in public()] == ["Post 3", "Post 2", "Post 1"]
+
+
+def test_publishing_twice_with_one_key_makes_one_post(signed_in: None) -> None:
+    first = post("/posts", community(status="published"), "post-00001").json()
+    again = post("/posts", community(status="published"), "post-00001").json()
+    assert (first["replayed"], again["replayed"], len(public())) == (False, True, 1)
+
+
+@pytest.mark.parametrize("text", ["write to a.person@example.com", "call 012-345 6789", "ring +60 12 345 6789"])
+def test_posts_refuse_contact_details(text: str, signed_in: None) -> None:
+    assert post("/posts", community(body=text)).status_code == 422
+    assert admin.ledger_entries() == []
+
+
+@pytest.mark.parametrize("text", ["Released 2026-11-29.", "Voyager is over 24,000,000 km away.", "Thanks @everyone!"])
+def test_posts_allow_dates_figures_and_mentions(text: str, signed_in: None) -> None:
+    assert post("/posts", community(body=text)).status_code == 200
+
+
+def test_unknown_post_and_missing_key_are_refused(signed_in: None) -> None:
+    assert post("/posts/POST-0009", community()).status_code == 404
+    assert post("/posts", community(status="published"), key="nope").status_code == 401
+    assert public() == []
+

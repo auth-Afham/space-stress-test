@@ -2,18 +2,21 @@
 
     uv run python tools/sync_review_tracker.py
 
-Refreshes the file list and line counts. Your reading log, file notes and targets are kept.
-Close the workbook in Excel first. A copy of the previous version is saved next to it.
+Refreshes the file list and line counts. Your reading log, file notes, study levels and targets
+are kept. Close the workbook in Excel first. A copy of the previous version is saved next to it.
 
 Tabs written: "Code Dashboard" and "Code Files" (rebuilt every run), "Reading Log" (created
-once, then never rewritten).
+once, then never rewritten), "Study Plan" (rebuilt, keeping your yellow cells).
+
+Also writes web/data/progress.json for the site's Progress page: counts only, never your notes.
 """
 
+import json
 import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
@@ -24,8 +27,15 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.worksheet import Worksheet
 
+try:
+    from tools.study_plan import STUDY, Idea, build_study, ideas, summary
+except ModuleNotFoundError:  # run as a script: this folder is on the path, the project root isn't
+    from study_plan import STUDY, Idea, build_study, ideas, summary
+
 ROOT = Path(__file__).resolve().parent.parent
 WORKBOOK = ROOT / "private" / "trackers.xlsx"
+MATRIX = ROOT / "web" / "data" / "matrix.json"
+PROGRESS = "web/data/progress.json"  # written by this tool, so not counted as code to read
 DASHBOARD, FILES, LOG = "Code Dashboard", "Code Files", "Reading Log"
 CODE_TYPES = {
     ".py": "Python", ".js": "JavaScript", ".css": "CSS", ".html": "HTML",
@@ -71,7 +81,7 @@ def inventory(root: Path, today: date) -> list[CodeFile]:
     for name in sorted(set(listed)):
         path = root / name
         kind = CODE_TYPES.get(path.suffix) or ("Makefile" if path.name == "Makefile" else None)
-        if not name or kind is None or not path.is_file():
+        if not name or name == PROGRESS or kind is None or not path.is_file():
             continue
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         committed = "" if name in edited else git(root, "log", "-1", "--format=%cs", "--", name).strip()
@@ -291,7 +301,50 @@ def existing_inputs(wb: Workbook) -> tuple[dict[str, object], object, object]:
     return notes, goal, pace
 
 
-def sync(workbook: Path, files: list[CodeFile]) -> None:
+def reading_progress(wb: Workbook, files: list[CodeFile], today: date) -> dict[str, object]:
+    """What the Reading Log shows, as counts. Rows the log flags as invalid are left out."""
+    lengths = {item.path: item.total_lines for item in files}
+    days: dict[str, int] = {}
+    covered: dict[str, set[int]] = {}
+    count = 0
+    for row in wb[LOG].iter_rows(min_row=5, max_col=4, values_only=True):
+        day, name, first, last = row
+        day = day.date() if isinstance(day, datetime) else day
+        if not isinstance(day, date) or day > today or name in (None, "", "EXAMPLE"):
+            continue
+        if not (isinstance(first, int) and isinstance(last, int) and 1 <= first <= last):
+            continue
+        if name in lengths and last > lengths[name]:
+            continue
+        count += 1
+        days[day.isoformat()] = days.get(day.isoformat(), 0) + last - first + 1
+        if name in lengths:
+            covered.setdefault(name, set()).update(range(first, last + 1))
+    day = today if today.isoformat() in days else today - timedelta(days=1)
+    streak = 0
+    while day.isoformat() in days:
+        streak += 1
+        day -= timedelta(days=1)
+    return {
+        "entries": count,
+        "linesRead": sum(days.values()),
+        "linesCovered": sum(len(lines) for lines in covered.values()),
+        "filesRead": sum(len(lines) == lengths[name] for name, lines in covered.items()),
+        "codeFiles": len(files),
+        "codeLines": sum(lengths.values()),
+        "streak": streak,
+        "days": dict(sorted(days.items())),
+    }
+
+
+def export_progress(workbook: Path, target: Path, files: list[CodeFile], wanted: list[Idea], today: date) -> dict:
+    wb = load_workbook(workbook)
+    data = {"updated": today.isoformat(), "reading": reading_progress(wb, files, today), "study": summary(wb, wanted)}
+    target.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return data
+
+
+def sync(workbook: Path, files: list[CodeFile], wanted: list[Idea] | None = None) -> None:
     if workbook.exists():
         wb = load_workbook(workbook)
     else:
@@ -305,8 +358,9 @@ def sync(workbook: Path, files: list[CodeFile]) -> None:
         build_log(wb)
     build_files(wb, files, notes)
     build_dashboard(wb, goal, pace)
+    build_study(wb, ideas(MATRIX) if wanted is None else wanted)
     # Put the three reading tabs first.
-    for position, name in enumerate([DASHBOARD, FILES, LOG]):
+    for position, name in enumerate([DASHBOARD, FILES, LOG, STUDY]):
         wb.move_sheet(name, position - wb.sheetnames.index(name))
     wb.active = 0
     for ws in wb.worksheets:
@@ -316,15 +370,20 @@ def sync(workbook: Path, files: list[CodeFile]) -> None:
 
 
 def main() -> int:
-    files = inventory(ROOT, date.today())
+    today = date.today()
+    wanted = ideas(MATRIX)
+    files = inventory(ROOT, today)
     if WORKBOOK.exists():
         shutil.copyfile(WORKBOOK, WORKBOOK.with_name(f"{WORKBOOK.stem}.backup{WORKBOOK.suffix}"))
     try:
-        sync(WORKBOOK, files)
+        sync(WORKBOOK, files, wanted)
     except PermissionError:
         print(f"Close {WORKBOOK.name} in Excel, then run this again.", file=sys.stderr)
         return 1
+    data = export_progress(WORKBOOK, ROOT / PROGRESS, files, wanted, today)
     print(f"{len(files)} files, {sum(f.total_lines for f in files):,} lines listed in {WORKBOOK}")
+    print(f"Progress page: {data['reading']['linesRead']:,} lines read, "
+          f"{data['study']['atTarget']} of {data['study']['ideas']} ideas at target")
     return 0
 
 

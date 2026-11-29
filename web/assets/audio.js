@@ -1,5 +1,9 @@
 // Background sound generated in the browser with the Web Audio API: no audio files, no licences.
-// Browsers only allow sound after the visitor interacts with the page.
+//
+// Each track is drawn once into a seamless loop and played on a shared clock. The clock is saved,
+// so a new page or tab carries on from the same place instead of starting again, and a looping
+// buffer needs no timers, so it keeps playing when the window is in the background.
+// Only one open tab plays at a time. Browsers allow sound only after the visitor interacts.
 import { settings } from "/assets/prefs.js";
 
 export const TRACKS = [
@@ -10,19 +14,30 @@ export const TRACKS = [
   { id: "uplift", name: "Uplifting" },
 ];
 
+const CLOCK = "music-clock"; // { track, started }: when the current track's first loop began
+const LOCK = "stage-music"; // held by the one tab that is playing
+const RATE = 22050;
+const TAIL_s = 4; // room for the last notes to fade; folded back onto the start of the loop
+
 const note = (semitonesFromA4) => 440 * 2 ** (semitonesFromA4 / 12);
 const PENTATONIC = [-21, -19, -17, -14, -12, -9, -7, -5, -2, 0, 3];
 const LOFI_CHORDS = [[-16, -12, -9, -5], [-14, -10, -7, -3], [-19, -16, -12, -9], [-21, -17, -14, -10]];
 const UPLIFT_CHORDS = [[-21, -17, -14], [-14, -10, -7], [-12, -9, -5], [-16, -12, -9]];
 
-let context = null;
-let master = null;
-let stopCurrent = null;
-let playing = "off";
+// A repeatable random number generator, so every page draws exactly the same loop.
+function seeded(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-function voice(frequency, { at = context.currentTime, length = 1, type = "sine", level = 0.2, attack = 0.02, to = master }) {
-  const oscillator = context.createOscillator();
-  const gain = context.createGain();
+function voice(sound, to, frequency, { at, length = 1, type = "sine", level = 0.2, attack = 0.02 }) {
+  const oscillator = sound.createOscillator();
+  const gain = sound.createGain();
   oscillator.type = type;
   oscillator.frequency.value = frequency;
   gain.gain.setValueAtTime(0.0001, at);
@@ -33,141 +48,262 @@ function voice(frequency, { at = context.currentTime, length = 1, type = "sine",
   oscillator.stop(at + length + 0.05);
 }
 
-function noise(seconds) {
-  const buffer = context.createBuffer(1, context.sampleRate * seconds, context.sampleRate);
+function noise(sound, to, level, seconds, random) {
+  const buffer = sound.createBuffer(1, RATE * 3, RATE);
   const samples = buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1;
-  const source = context.createBufferSource();
+  for (let i = 0; i < samples.length; i += 1) samples[i] = random() * 2 - 1;
+  const source = sound.createBufferSource();
+  const gain = sound.createGain();
   source.buffer = buffer;
   source.loop = true;
-  return source;
+  gain.gain.value = level;
+  source.connect(gain).connect(to);
+  source.start(0);
+  source.stop(seconds);
 }
 
-// Call `step` once per beat, slightly ahead of time so the timing stays even.
-function sequence(beat, step) {
-  let index = 0;
-  let next = context.currentTime + 0.1;
-  const timer = setInterval(() => {
-    while (next < context.currentTime + 0.4) {
-      step(index, next);
-      index += 1;
-      next += beat;
-    }
-  }, 100);
-  return () => clearInterval(timer);
+function lowpass(sound, frequency) {
+  const filter = sound.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = frequency;
+  filter.connect(sound.destination);
+  return filter;
 }
 
-const PLAYERS = {
-  space() {
-    const bus = context.createGain();
-    const filter = context.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 600;
-    const wind = noise(3);
-    const windLevel = context.createGain();
-    windLevel.gain.value = 0.04;
-    wind.connect(filter).connect(windLevel).connect(bus);
-    const drones = [-36, -29, -24.05, -23.95].map((pitch) => {
-      const oscillator = context.createOscillator();
-      const level = context.createGain();
-      oscillator.frequency.value = note(pitch);
-      level.gain.value = 0.09;
-      oscillator.connect(level).connect(bus);
-      oscillator.start();
-      return oscillator;
-    });
-    bus.connect(master);
-    wind.start();
-    return () => {
-      wind.stop();
-      for (const drone of drones) drone.stop();
-      bus.disconnect();
-    };
-  },
-  piano() {
-    return sequence(0.6, (index, at) => {
-      if (index % 8 === 0) voice(note(PENTATONIC[(index / 8) % 3]), { at, length: 3.5, type: "triangle", level: 0.12 });
-      if (Math.random() < 0.65) {
-        const pitch = PENTATONIC[3 + Math.floor(Math.random() * (PENTATONIC.length - 3))];
-        voice(note(pitch), { at, length: 2.2, type: "triangle", level: 0.14, attack: 0.008 });
+// Call `step` for each beat of the loop.
+function beats(seconds, beat, step) {
+  for (let index = 0; index < Math.round(seconds / beat); index += 1) step(index, index * beat);
+}
+
+const SCORES = {
+  space: {
+    seconds: 24,
+    draw(sound, seconds, random) {
+      noise(sound, lowpass(sound, 600), 0.04, seconds, random);
+      for (const pitch of [-36, -29, -24.05, -23.95]) {
+        const oscillator = sound.createOscillator();
+        const level = sound.createGain();
+        // A whole number of cycles per loop, so the join can't be heard.
+        oscillator.frequency.value = Math.round(note(pitch) * seconds) / seconds;
+        level.gain.value = 0.09;
+        oscillator.connect(level).connect(sound.destination);
+        oscillator.start(0);
+        oscillator.stop(seconds);
       }
-    });
+    },
   },
-  lofi() {
-    const warm = context.createBiquadFilter();
-    warm.type = "lowpass";
-    warm.frequency.value = 1400;
-    warm.connect(master);
-    const crackle = noise(2);
-    const quiet = context.createGain();
-    quiet.gain.value = 0.006;
-    crackle.connect(quiet).connect(warm);
-    crackle.start();
-    const stop = sequence(0.75, (index, at) => {
-      if (index % 4 === 0) {
-        for (const pitch of LOFI_CHORDS[(index / 4) % LOFI_CHORDS.length]) {
-          voice(note(pitch), { at, length: 2.8, type: "sawtooth", level: 0.035, attack: 0.15, to: warm });
+  piano: {
+    seconds: 38.4,
+    draw(sound, seconds, random) {
+      beats(seconds, 0.6, (index, at) => {
+        if (index % 8 === 0) voice(sound, sound.destination, note(PENTATONIC[(index / 8) % 3]), { at, length: 3.5, type: "triangle", level: 0.12 });
+        if (random() < 0.65) {
+          const pitch = PENTATONIC[3 + Math.floor(random() * (PENTATONIC.length - 3))];
+          voice(sound, sound.destination, note(pitch), { at, length: 2.2, type: "triangle", level: 0.14, attack: 0.008 });
         }
-      }
-      if (index % 2 === 0) voice(60, { at, length: 0.25, level: 0.35, attack: 0.005, to: warm });
-      else voice(2200, { at, length: 0.05, type: "square", level: 0.012, attack: 0.003, to: warm });
-    });
-    return () => {
-      stop();
-      crackle.stop();
-      warm.disconnect();
-    };
+      });
+    },
   },
-  uplift() {
-    return sequence(0.25, (index, at) => {
-      const chord = UPLIFT_CHORDS[Math.floor(index / 8) % UPLIFT_CHORDS.length];
-      voice(note(chord[index % 3] + (index % 6 > 2 ? 24 : 12)), { at, length: 0.5, type: "triangle", level: 0.09 });
-      if (index % 8 === 0) {
-        for (const pitch of chord) voice(note(pitch), { at, length: 2, level: 0.07, attack: 0.3 });
-        voice(note(chord[0] - 12), { at, length: 2, type: "triangle", level: 0.14, attack: 0.05 });
-      }
-    });
+  lofi: {
+    seconds: 48,
+    draw(sound, seconds, random) {
+      const warm = lowpass(sound, 1400);
+      noise(sound, warm, 0.006, seconds, random);
+      beats(seconds, 0.75, (index, at) => {
+        if (index % 4 === 0) {
+          for (const pitch of LOFI_CHORDS[(index / 4) % LOFI_CHORDS.length]) {
+            voice(sound, warm, note(pitch), { at, length: 2.8, type: "sawtooth", level: 0.035, attack: 0.15 });
+          }
+        }
+        if (index % 2 === 0) voice(sound, warm, 60, { at, length: 0.25, level: 0.35, attack: 0.005 });
+        else voice(sound, warm, 2200, { at, length: 0.05, type: "square", level: 0.012, attack: 0.003 });
+      });
+    },
+  },
+  uplift: {
+    seconds: 32,
+    draw(sound, seconds) {
+      const out = sound.destination;
+      beats(seconds, 0.25, (index, at) => {
+        const chord = UPLIFT_CHORDS[Math.floor(index / 8) % UPLIFT_CHORDS.length];
+        voice(sound, out, note(chord[index % 3] + (index % 6 > 2 ? 24 : 12)), { at, length: 0.5, type: "triangle", level: 0.09 });
+        if (index % 8 === 0) {
+          for (const pitch of chord) voice(sound, out, note(pitch), { at, length: 2, level: 0.07, attack: 0.3 });
+          voice(sound, out, note(chord[0] - 12), { at, length: 2, type: "triangle", level: 0.14, attack: 0.05 });
+        }
+      });
+    },
   },
 };
 
-export const soundState = () => ({ playing, waiting: settings().sound !== "off" && playing === "off" });
+const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+const loops = new Map(); // track id -> promise of its loop
+let context = null;
+let master = null;
+let source = null;
+let playing = "off"; // what this tab is playing
+let release = null; // set while this tab holds the lock
+let queue = null; // set while this tab holds or waits for the lock
 
-// Start, change or stop the sound to match the saved setting. Call after a click or key press.
+async function drawLoop(id) {
+  const { seconds, draw } = SCORES[id];
+  const offline = new OfflineAudioContext(1, Math.ceil((seconds + TAIL_s) * RATE), RATE);
+  draw(offline, seconds, seeded(id.length * 7919 + id.charCodeAt(0)));
+  const full = (await offline.startRendering()).getChannelData(0);
+  const loop = context.createBuffer(1, Math.round(seconds * RATE), RATE);
+  const samples = loop.getChannelData(0);
+  samples.set(full.subarray(0, samples.length));
+  for (let i = samples.length; i < full.length; i += 1) samples[i - samples.length] += full[i];
+  return loop;
+}
+
+// When the current track began. Choosing a different track starts a new clock.
+function clock(track) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CLOCK) ?? "null");
+    if (saved?.track === track && Number.isFinite(saved.started)) return saved.started;
+  } catch {
+    // Unreadable: start a new clock.
+  }
+  const started = Date.now();
+  try {
+    localStorage.setItem(CLOCK, JSON.stringify({ track, started }));
+  } catch {
+    // Without storage each page starts the track from the beginning.
+  }
+  return started;
+}
+
+const position = (track) => ((Date.now() - clock(track)) / 1000) % SCORES[track].seconds;
+
+function silence() {
+  try {
+    source?.stop();
+  } catch {
+    // Already stopped.
+  }
+  source = null;
+  playing = "off";
+}
+
+// Play the chosen track from where the shared clock says it should be.
+async function start() {
+  const track = settings().sound;
+  if (!release || track === "off" || playing === track) return;
+  clock(track);
+  if (!loops.has(track)) loops.set(track, drawLoop(track));
+  const loop = await loops.get(track);
+  // The choice may have changed while the loop was being drawn.
+  if (!release || settings().sound !== track || playing === track) return;
+  silence();
+  source = context.createBufferSource();
+  source.buffer = loop;
+  source.loop = true;
+  const fade = context.createGain();
+  fade.gain.setValueAtTime(0.0001, context.currentTime);
+  fade.gain.exponentialRampToValueAtTime(1, context.currentTime + 0.4);
+  source.connect(fade).connect(master);
+  source.start(0, position(track));
+  playing = track;
+}
+
+// Ask to be the tab that plays. If another tab has the job, wait until it closes or moves on.
+function join() {
+  if (queue) {
+    start();
+    return;
+  }
+  queue = new AbortController();
+  if (!navigator.locks) {
+    release = () => {};
+    start();
+    return;
+  }
+  navigator.locks
+    .request(LOCK, { signal: queue.signal }, () =>
+      new Promise((done) => {
+        release = done;
+        start();
+      }))
+    .catch((error) => {
+      if (error.name !== "AbortError") console.warn("sound:", error.message);
+    });
+}
+
+function leave() {
+  silence();
+  if (release) release();
+  else queue?.abort();
+  release = null;
+  queue = null;
+}
+
+// A small button explains silence when the browser is waiting for a click.
+function hint() {
+  const wanted = settings().sound !== "off" && context && context.state !== "running";
+  let button = document.querySelector(".music-hint");
+  if (!wanted) {
+    button?.remove();
+    return;
+  }
+  if (button) return;
+  button = document.createElement("button");
+  button.type = "button";
+  button.className = "music-hint";
+  button.textContent = "♪ Tap to continue the music";
+  button.addEventListener("click", () => syncSound());
+  document.body.append(button);
+}
+
+export const soundState = () => ({
+  playing,
+  elsewhere: Boolean(queue) && !release, // another tab is playing
+  waiting: settings().sound !== "off" && context?.state !== "running",
+  position: playing === "off" ? null : position(playing),
+});
+
+// Start, change or stop the sound to match the saved setting.
 export function syncSound() {
-  const { sound, volume } = settings();
-  const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
   if (!AudioContext) return false;
+  const { sound, volume } = settings();
   if (sound === "off") {
-    stopCurrent?.();
-    stopCurrent = null;
-    playing = "off";
+    leave();
+    try {
+      localStorage.removeItem(CLOCK);
+    } catch {
+      // Nothing stored.
+    }
     context?.suspend();
+    hint();
     return true;
   }
   if (!context) {
     context = new AudioContext();
     master = context.createGain();
     master.connect(context.destination);
+    context.addEventListener("statechange", () => {
+      if (context.state === "running" && settings().sound !== "off") join();
+      else if (context.state !== "running") leave();
+      hint();
+    });
   }
   master.gain.value = volume;
-  context.resume();
-  if (playing !== sound) {
-    stopCurrent?.();
-    stopCurrent = PLAYERS[sound]();
-    playing = sound;
-  }
+  if (context.state === "running") join();
+  else context.resume().catch(() => {});
+  setTimeout(hint, 700);
   return true;
 }
 
 addEventListener("settings-changed", syncSound);
-// A saved track starts at the first interaction with each new page.
-const resume = () => {
-  if (settings().sound !== "off") syncSound();
+// If the browser held the sound back, the first click or key press releases it.
+const wake = () => {
+  if (settings().sound !== "off" && context?.state !== "running") syncSound();
 };
-addEventListener("pointerdown", resume, { once: true });
-addEventListener("keydown", resume, { once: true });
-document.addEventListener("visibilitychange", () => {
-  if (!context) return;
-  if (document.hidden) context.suspend();
-  else if (playing !== "off") context.resume();
-});
+addEventListener("pointerdown", wake, true);
+addEventListener("keydown", wake, true);
+document.addEventListener("visibilitychange", () => !document.hidden && wake());
+// Leaving a page hands the music to the next tab; coming back with the Back button resumes it.
+addEventListener("pagehide", leave);
+addEventListener("pageshow", (event) => event.persisted && syncSound());
+// Carry on straight away where the browser allows it.
+if (settings().sound !== "off") syncSound();

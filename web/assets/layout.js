@@ -1,8 +1,12 @@
-// Shared header and footer. Both are built from the same list, so their contents always match.
+// Shared header and footer. Both list the same pages from one list. Signing in lives in the
+// header only; the footer carries ownership, notices and credits.
 import { setSetting, settings } from "/assets/prefs.js";
 import "/assets/tv.js";
 import "/assets/eggs.js";
 import { TRACKS, syncSound } from "/assets/audio.js";
+import "/assets/mascot.js";
+import "/assets/range.js";
+import { GITHUB } from "/assets/welcome.js";
 import { ACCENTS, avatarNode, current } from "/assets/account.js";
 import { LANGUAGES, language, setLanguage, t, translatePage } from "/assets/i18n.js";
 import { drawIcons, icon } from "/assets/icons.js";
@@ -39,6 +43,7 @@ const NAV = [
     icon: "info",
     items: [
       page("About", "info", "/about.html"),
+      page("Progress", "chart", "/progress.html"),
       page("News", "news", "/news.html"),
       page("Privacy", "shield", "/privacy.html"),
       page("Terms", "file", "/terms.html"),
@@ -118,7 +123,7 @@ function displayChoices() {
 }
 
 const displayMenu = () =>
-  dropdown("display", `${icon("gear")}<span class="sr">${t("nav.settings", "Settings")}</span>${icon("down")}`, displayChoices());
+  dropdown("display", `${icon("gear")}<span>${t("display.view", "View")}</span>${icon("down")}`, displayChoices());
 
 // Show the saved theme and sound on every copy of the controls.
 function showChoices() {
@@ -153,13 +158,23 @@ function footer() {
   const columns = NAV.filter((item) => item.items)
     .map((group) => `<div><h2>${label(group)}</h2><ul>${list(group.items)}</ul></div>`)
     .join("");
+  const outside = (text, href) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
   return `<footer class="sitemap">
     <div class="columns">
-      <div class="lead">${brand()}${demo()}</div>
+      <div class="lead">${brand()}${demo()}
+        <p lang="en">A space-engineering practice project, created and maintained by Afham.</p>
+        <p class="links" lang="en">${outside("GitHub", GITHUB)}${outside("Portfolio", "https://ai-afham.netlify.app/")}</p>
+        <button type="button" class="link-button" data-welcome lang="en">Read the welcome note</button>
+      </div>
       <nav aria-label="Footer">
-        <div><ul>${list(NAV.filter((item) => !item.items))}<li data-account></li></ul></div>
+        <div><ul>${list(NAV.filter((item) => !item.items))}</ul></div>
         ${columns}
       </nav>
+    </div>
+    <div class="legal" lang="en">
+      <p><strong>© ${new Date().getFullYear()} Afham. All rights reserved.</strong></p>
+      <p>Demonstration only: nothing is sold, and no result is fit for real hardware.</p>
+      <p>Not affiliated with or endorsed by NASA, Billplz, PayNet (FPX, DuitNow) or GitHub. Their names and marks belong to their owners. <a href="/terms.html#credits">Credits and licences</a></p>
     </div>
     <div class="baseline">${displayMenu()}${languageMenu()}</div>
   </footer>`;
@@ -196,13 +211,7 @@ class SiteHeader extends HTMLElement {
 
 class SiteFooter extends HTMLElement {
   connectedCallback() {
-    this.render();
-    addEventListener("account-changed", () => this.render());
-  }
-
-  render() {
     this.innerHTML = footer();
-    fillAccount(this);
     showChoices();
   }
 }

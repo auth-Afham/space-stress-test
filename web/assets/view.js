@@ -57,7 +57,7 @@ function beamModel({ params, results }) {
     arrow.visible = !vibrate;
   }
   animate(0, false);
-  return { group, animate, camera: [4, 4, 15], target: [0, 0, 0] };
+  return { group, animate, camera: [4.6, 4.6, 18], target: [0, -0.4, 0] };
 }
 
 function roverModel({ params, results }) {
@@ -354,6 +354,11 @@ export function createView(container) {
       }
     },
     clear: remove,
+    recentre() {
+      if (!model) return;
+      camera.position.set(...model.camera);
+      controls.target.set(...model.target);
+    },
     setDaylight(on) {
       daylight = on;
       if (!on) {

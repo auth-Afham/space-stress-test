@@ -3,8 +3,10 @@ const KEY = "settings";
 export const DEFAULTS = {
   theme: "system", // system | light | dark
   text: "normal", // normal | large
+  font: "mission", // mission | readable | system
   motion: "system", // system | on | off
   particles: true,
+  mascot: true,
   confetti: true,
   tv: "auto", // auto | on | off
   sound: "off", // off | one of the tracks in audio.js
@@ -13,6 +15,7 @@ export const DEFAULTS = {
 const ALLOWED = {
   theme: ["system", "light", "dark"],
   text: ["normal", "large"],
+  font: ["mission", "readable", "system"],
   motion: ["system", "on", "off"],
   tv: ["auto", "on", "off"],
   sound: ["off", "space", "piano", "lofi", "uplift"],
@@ -43,10 +46,12 @@ export function motionAllowed() {
 }
 
 export function applySettings() {
-  const { theme, text } = settings();
+  const { theme, text, font } = settings();
   const root = document.documentElement;
   if (theme === "system") delete root.dataset.theme;
   else root.dataset.theme = theme;
+  if (font === "mission") delete root.dataset.font;
+  else root.dataset.font = font;
   root.toggleAttribute("data-large-text", text === "large");
   root.toggleAttribute("data-still", !motionAllowed());
 }
@@ -76,4 +81,10 @@ export function resetSettings() {
 }
 
 reduced.addEventListener("change", applySettings);
+// A change made in another tab applies here too.
+addEventListener("storage", (event) => {
+  if (event.key !== KEY && event.key !== null) return;
+  applySettings();
+  dispatchEvent(new CustomEvent("settings-changed", { detail: { name: "other-tab" } }));
+});
 applySettings();

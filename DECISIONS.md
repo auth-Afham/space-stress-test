@@ -72,3 +72,12 @@
 - Sound is generated in the browser and off by default. Particles, confetti and motion respect settings and reduced-motion.
 - Statistics count only runs the visitor starts.
 - News covers this project only; no outside feeds.
+
+## 2026-11-29: seventh web release
+- The footer no longer repeats sign-in. It holds the page links, copyright, demonstration notice, non-affiliation notice and credits. This replaces the earlier rule that header and footer match exactly.
+- Visual identity: Chakra Petch, IBM Plex Sans and IBM Plex Mono, hosted with the site; planet colours; bevelled corners where the browser supports them (rounded elsewhere).
+- Music is rendered once per track into a loop on a clock saved in the browser. One tab plays, chosen with a browser lock. A short gap on page change remains.
+- The welcome note says the project is built with AI assistance and links to the progress page and GitHub.
+- The progress page shows only counts exported from the tracker, including zeros. Study levels are self-assessed.
+- Community updates are plain text in the append-only ledger. Archiving hides them but does not erase them. Email addresses and phone-length numbers are refused.
+- The home page uses one section shape, with switchers where there were stacked alternating rows.

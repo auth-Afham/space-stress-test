@@ -1,16 +1,20 @@
-// The challenge list: search, filters, sorting and grouping, all kept in the address.
+// The challenge list: search, filters, sorting, grouping and pages, all kept in the address.
 import { accordion } from "/assets/accordion.js";
 import { LEVELS, TOPIC_ICONS, element, loadChallenges, statusOf } from "/assets/catalog.js";
 import { icon } from "/assets/icons.js";
+import { pageOf, pager } from "/assets/pager.js";
 
 const form = document.querySelector("#filters");
 const list = document.querySelector("#list");
 const NAMES = ["q", "level", "topic", "status", "sort", "group"];
 const DEFAULTS = { sort: "easy", group: "level" };
+const PER_PAGE = 6;
 let all = [];
+let page = 1;
 
 function card(challenge) {
   const item = element("li", "", "card");
+  item.dataset.topic = challenge.topic;
   const link = element("a", "", "card-link");
   link.href = `/challenge.html?id=${encodeURIComponent(challenge.id)}`;
   const picture = element("img", "", "thumb");
@@ -53,36 +57,58 @@ function draw() {
       if (sort === "title") return a.title.localeCompare(b.title);
       return (sort === "hard" ? rank(b) - rank(a) : rank(a) - rank(b)) || a.title.localeCompare(b.title);
     });
-  document.querySelector("#count").textContent = `Showing ${found.length} of ${all.length} challenges.`;
+  // Put group members next to each other first, so pages follow the groups.
+  const order = group === "level"
+    ? (sort === "hard" ? [...LEVELS].reverse() : LEVELS)
+    : [...new Set(found.map((c) => c.topic))].sort();
+  const sorted = group === "none" ? found : order.flatMap((name) => found.filter((c) => c[group] === name));
+  const view = pageOf(sorted, PER_PAGE, page);
+  page = view.page;
+  const first = (page - 1) * PER_PAGE;
+  document.querySelector("#count").textContent = found.length
+    ? `Showing ${first + 1}–${first + view.items.length} of ${found.length} challenges (${all.length} in total).`
+    : `No challenges shown (${all.length} in total).`;
 
+  let content;
   if (!found.length) {
-    list.replaceChildren(element("p", "No challenge matches these filters. Change one, or press Clear filters.", "card"));
+    content = [element("p", "No challenge matches these filters. Change one, or press Clear filters.", "card")];
   } else if (group === "none") {
-    list.replaceChildren(cards(found));
+    content = [cards(view.items)];
   } else {
-    const order = group === "level"
-      ? (sort === "hard" ? [...LEVELS].reverse() : LEVELS)
-      : [...new Set(found.map((c) => c.topic))].sort();
-    list.replaceChildren(
-      ...order
-        .map((name) => [name, found.filter((c) => c[group] === name)])
-        .filter(([, members]) => members.length)
-        .map(([name, members]) => {
-          const done = members.filter((c) => statusOf(c.id).startsWith("Solved")).length;
-          return accordion(name, cards(members), { open: true, note: `${done} of ${members.length} solved` });
-        }),
-    );
+    content = order
+      .map((name) => [name, view.items.filter((c) => c[group] === name)])
+      .filter(([, members]) => members.length)
+      .map(([name, members]) => {
+        const whole = found.filter((c) => c[group] === name);
+        const done = whole.filter((c) => statusOf(c.id).startsWith("Solved")).length;
+        return accordion(name, cards(members), { open: true, note: `${done} of ${whole.length} solved` });
+      });
   }
+  list.replaceChildren(...content, pager(view, "challenges", turn));
 
   const params = new URLSearchParams(
     Object.entries(chosen()).filter(([name, value]) => value && value !== DEFAULTS[name]),
   );
+  if (page > 1) params.set("page", page);
   history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}`);
 }
 
-form.addEventListener("input", draw);
+function turn(wanted) {
+  page = wanted;
+  draw();
+  document.querySelector("#count").scrollIntoView({ block: "start" });
+  list.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
+}
+
+// A changed search or filter starts again at the first page.
+function refilter() {
+  page = 1;
+  draw();
+}
+
+form.addEventListener("input", refilter);
 form.addEventListener("submit", (event) => event.preventDefault());
-form.addEventListener("reset", () => setTimeout(draw)); // after the fields have cleared
+form.addEventListener("reset", () => setTimeout(refilter)); // after the fields have cleared
 
 async function start() {
   all = await loadChallenges();
@@ -90,6 +116,7 @@ async function start() {
   options("level", LEVELS);
   options("topic", [...new Set(all.map((c) => c.topic))].sort());
   const asked = new URLSearchParams(location.search);
+  page = Number(asked.get("page")) || 1;
   for (const name of NAMES) {
     const field = form.elements[name];
     const value = asked.get(name);

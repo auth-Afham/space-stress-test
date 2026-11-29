@@ -1,0 +1,55 @@
+{
+  "updated": "2026-11-29",
+  "reading": {
+    "entries": 0,
+    "linesRead": 0,
+    "linesCovered": 0,
+    "filesRead": 0,
+    "codeFiles": 98,
+    "codeLines": 11320,
+    "streak": 0,
+    "days": {}
+  },
+  "study": {
+    "ideas": 26,
+    "started": 0,
+    "atTarget": 0,
+    "domains": [
+      {
+        "domain": "Structures",
+        "ideas": 5,
+        "atTarget": 0
+      },
+      {
+        "domain": "Vehicles",
+        "ideas": 4,
+        "atTarget": 0
+      },
+      {
+        "domain": "Orbits",
+        "ideas": 3,
+        "atTarget": 0
+      },
+      {
+        "domain": "Power and heat",
+        "ideas": 4,
+        "atTarget": 0
+      },
+      {
+        "domain": "Optics",
+        "ideas": 3,
+        "atTarget": 0
+      },
+      {
+        "domain": "Communications",
+        "ideas": 3,
+        "atTarget": 0
+      },
+      {
+        "domain": "Flight",
+        "ideas": 4,
+        "atTarget": 0
+      }
+    ]
+  }
+}

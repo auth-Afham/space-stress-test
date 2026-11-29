@@ -64,6 +64,7 @@ function show(item) {
   $("#detail-title").textContent = `${item.id} · ${item.name}`;
   $("#detail-simple").textContent = item.simple;
   $("#detail-formula").textContent = item.formula;
+  $("#detail-check").textContent = item.check;
   const links = $("#detail-links");
   links.replaceChildren(item.challenges.length ? "Practise: " : "There is no challenge for this yet.");
   item.challenges.forEach((id, index) => {

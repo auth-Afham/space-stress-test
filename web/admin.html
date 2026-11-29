@@ -29,6 +29,7 @@
         <div class="segmented" id="views" role="tablist" aria-label="Admin views">
           <button type="button" role="tab" data-pane="overview"><i data-icon="chart"></i>Overview</button>
           <button type="button" role="tab" data-pane="ledger"><i data-icon="book"></i>Ledger</button>
+          <button type="button" role="tab" data-pane="community"><i data-icon="chat"></i>Community</button>
           <button type="button" role="tab" data-pane="leads"><i data-icon="user"></i>Leads</button>
           <button type="button" role="tab" data-pane="services"><i data-icon="server"></i>Services</button>
           <button type="button" role="tab" data-pane="logs"><i data-icon="file"></i>Logs</button>
@@ -56,6 +57,26 @@
         <div class="card scroll" id="entries"></div>
       </section>
 
+      <section id="community" role="tabpanel" aria-label="Community" hidden>
+        <form id="post" class="form card">
+          <h2 id="post-heading">New community update</h2>
+          <label>Title<input type="text" name="title" minlength="3" maxlength="120" required></label>
+          <label>Kind<select name="tag"><option value="update">Update</option><option value="milestone">Milestone</option><option value="question">Question</option><option value="thanks">Thank you</option></select></label>
+          <label>Message<textarea class="long" name="body" maxlength="4000" required></textarea></label>
+          <p class="muted"><span id="post-count">0</span> of 4000 characters. Plain text; blank lines are kept.</p>
+          <div class="actions">
+            <button type="submit" value="draft"><i data-icon="file"></i>Save draft</button>
+            <button type="submit" value="published" class="primary"><i data-icon="check"></i>Publish</button>
+            <button type="button" id="post-new" hidden><i data-icon="reset"></i>Start a new post</button>
+          </div>
+          <p class="muted">Published posts appear on the public <a href="/news.html#community">News page</a>. Everything saved, drafts and old versions too, stays in the ledger: archiving hides a post but doesn't erase it. Don't enter personal data.</p>
+        </form>
+        <h2>Preview</h2>
+        <div id="post-preview"></div>
+        <h2>Your posts</h2>
+        <div id="post-list"></div>
+      </section>
+
       <section id="leads" role="tabpanel" aria-label="Leads" hidden>
         <form id="lead" class="form card">
           <label>Organisation (no personal details)<input type="text" name="organisation" minlength="2" maxlength="60" required></label>
@@ -67,7 +88,7 @@
           <label class="search">Search<input type="search" id="lead-search"></label>
           <label>Status <select id="lead-filter"><option value="">All</option><option>new</option><option>contacted</option><option>quoted</option><option>won</option><option>lost</option></select></label>
         </div>
-        <ul class="stack" id="lead-list"></ul>
+        <div id="lead-list"></div>
       </section>
 
       <section id="services" role="tabpanel" aria-label="Services" hidden>
