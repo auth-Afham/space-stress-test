@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "is_example": true,
+  "design_name": "Example bracket",
+  "result": "FAIL",
+  "safety_factor": 1.25,
+  "parts": [
+    {
+      "name": "base",
+      "material": "placeholder material",
+      "max_von_mises_MPa": 100,
+      "allowable_MPa": 200,
+      "margin_of_safety": 0.6
+    },
+    {
+      "name": "arm",
+      "material": "placeholder material",
+      "max_von_mises_MPa": 240,
+      "allowable_MPa": 200,
+      "margin_of_safety": -0.3333
+    }
+  ],
+  "modal": {
+    "required_min_frequency_Hz": 100,
+    "natural_frequencies_Hz": [85, 130, 210]
+  },
+  "max_displacement_mm": 1.5,
+  "mesh": { "element_count": 1000, "converged": false },
+  "load_case": {
+    "g_x": 0,
+    "g_y": 0,
+    "g_z": 20,
+    "boundary_condition": "fixed base face"
+  },
+  "assumptions": ["quasi-static loads", "linear elastic material"],
+  "limits": ["no joints modelled", "all values are invented for testing the explainer"]
+}
