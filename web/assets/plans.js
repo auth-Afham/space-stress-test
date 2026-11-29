@@ -5,10 +5,10 @@ import { initSwitcher } from "/assets/tabs.js";
 
 const MONTHS_CHARGED_PER_YEAR = 10;
 const PLANS = [
-  { id: "learner", name: "Learner", monthlyRM: 0, who: "Trying things out" },
-  { id: "maker", name: "Maker", monthlyRM: 19, who: "Students and hobbyists" },
-  { id: "studio", name: "Studio", monthlyRM: 79, who: "Small teams building hardware" },
-  { id: "classroom", name: "Classroom", monthlyRM: 199, who: "A teacher and their group" },
+  { id: "learner", icon: "book", name: "Learner", monthlyRM: 0, who: "Trying things out" },
+  { id: "maker", icon: "bulb", name: "Maker", monthlyRM: 19, who: "Students and hobbyists" },
+  { id: "studio", icon: "box", name: "Studio", monthlyRM: 79, who: "Small teams building hardware" },
+  { id: "classroom", icon: "user", name: "Classroom", monthlyRM: 199, who: "A teacher and their group" },
 ];
 const ALL = PLANS.map((plan) => plan.id);
 const FEATURES = [
@@ -36,10 +36,9 @@ function showView(id) {
   document.querySelector(`#views [data-pane="${id}"]`).click();
 }
 
-function panel(plan) {
-  const card = element("div", "", "card");
+function column(plan) {
+  const card = element("article", "", "plan");
   card.id = `plan-${plan.id}`;
-  card.setAttribute("role", "tabpanel");
   const price = element("p", "", "price");
   price.dataset.plan = plan.id;
   const list = element("ul", "", "features");
@@ -59,7 +58,10 @@ function panel(plan) {
     action = element("a", "Start a challenge", "button primary");
     action.href = "/challenges.html";
   }
-  card.append(element("h2", plan.name), element("p", plan.who, "muted"), price, list, action);
+  const heading = element("h2");
+  heading.innerHTML = icon(plan.icon); // fixed markup
+  heading.append(plan.name);
+  card.append(heading, element("p", plan.who, "muted"), price, list, action);
   return card;
 }
 
@@ -86,17 +88,7 @@ function drawComparison() {
   document.getElementById("comparison").replaceChildren(table);
 }
 
-const planTabs = document.getElementById("plan-tabs");
-planTabs.replaceChildren(
-  ...PLANS.map((plan) => {
-    const button = element("button", plan.name);
-    button.type = "button";
-    button.setAttribute("role", "tab");
-    button.dataset.pane = `plan-${plan.id}`;
-    return button;
-  }),
-);
-document.getElementById("plan-panels").replaceChildren(...PLANS.map(panel));
+document.getElementById("plan-list").replaceChildren(...PLANS.map(column));
 for (const button of document.querySelectorAll("#billing button")) {
   button.addEventListener("click", () => {
     period = button.dataset.period;
@@ -107,5 +99,4 @@ for (const button of document.querySelectorAll("#billing button")) {
   });
 }
 showPrices();
-initSwitcher(planTabs);
 initSwitcher(document.getElementById("views"));

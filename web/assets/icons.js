@@ -30,6 +30,11 @@ const PATHS = {
   star: '<path d="m12 4 2.400 5 5.600.700-4.100 3.800 1.100 5.500L12 16.300 7 19l1.100-5.500L4 9.700 9.600 9 12 4Z"/>',
   download: '<path d="M12 4v11m-4.500-4L12 15.500 16.500 11M5 20h14"/>',
   trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  warning: '<path d="M12 4 2.500 20h19L12 4Zm0 6v4M12 17h.010"/>',
+  pin: '<path d="M9 4h6l-1 6 3 4H7l3-4-1-6ZM12 14v6"/>',
+  image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m5 18 5-5 3 3 3-4 5 6"/>',
+  server: '<rect x="4" y="4" width="16" height="7" rx="1.500"/><rect x="4" y="13" width="16" height="7" rx="1.500"/><path d="M8 7.500h.010M8 16.500h.010"/>',
   rover: '<path d="M5 14V9h10l4 5H5Z"/><circle cx="8" cy="17" r="2.500"/><circle cx="16" cy="17" r="2.500"/><path d="M8 9V5h3"/>',
 };
 

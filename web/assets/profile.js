@@ -3,7 +3,7 @@ import { codeKey, element, loadChallenges, read, solvedKey } from "/assets/catal
 import { initSwitcher } from "/assets/tabs.js";
 
 const FIRST_RELEASE_KEY = "challenge-1-code";
-const OWN_KEY = /^(code:|solved:|challenge-1-code$|layout-mode$|tv-mode$)/;
+const OWN_KEY = /^(code:|solved:|challenge-1-code$|layout-mode$|language$|tv-mode$)/;
 const CAPTIONS = {
   beam: {
     bonus: "My bracket survived, and lost weight doing it.",

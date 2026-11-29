@@ -59,7 +59,10 @@
       </section>
 
       <section class="pane card" id="view-pane" data-side="right" role="tabpanel" aria-label="3D view">
-        <div id="view" title="Drag to rotate"></div>
+        <div id="view" title="Drag to rotate">
+          <p id="view-status" role="status">Loading the 3D view…</p>
+          <div id="view-message" role="status" hidden><i data-icon="warning"></i><strong>No 3D shape to show</strong><span id="view-reason"></span></div>
+        </div>
         <label id="vibrate-label" hidden><input type="checkbox" id="vibrate"> Animate first mode (slowed, not to scale)</label>
         <p class="muted" id="view-note">Run your code to draw the design.</p>
       </section>
@@ -67,6 +70,11 @@
       <section class="pane card" id="results-pane" data-side="right" role="tabpanel" aria-label="Results" hidden>
         <p id="goal"></p>
         <div id="results" aria-live="polite"><p class="muted">Run your code to see results.</p></div>
+        <div class="actions">
+          <button type="button" id="pin" disabled><i data-icon="pin"></i>Pin as design A</button>
+          <button type="button" id="unpin" hidden><i data-icon="trash"></i>Clear design A</button>
+        </div>
+        <div id="comparison" class="scroll" aria-live="polite"></div>
       </section>
 
       <section class="pane card" id="docs-pane" data-side="right" role="tabpanel" aria-label="Docs" hidden>
@@ -83,6 +91,7 @@
         <div id="answer" aria-live="polite"></div>
       </section>
     </div>
+    <div class="problem" id="problem" role="alert" hidden><i data-icon="warning"></i><p id="problem-text"></p><button type="button" id="retry" hidden><i data-icon="reset"></i>Retry</button></div>
   </main>
   <site-footer></site-footer>
 </body>

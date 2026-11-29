@@ -12,8 +12,8 @@
 </head>
 <body>
   <site-header></site-header>
-  <main>
-    <h1>Pricing</h1>
+  <main class="broad">
+    <h1><i data-icon="tag"></i>Pricing</h1>
     <p><strong>Illustrative only.</strong> Nothing is sold, no plan can be bought, and nothing here is an offer or a quotation.</p>
     <div class="segmented switcher" id="views" role="tablist" aria-label="Pricing views">
       <button type="button" role="tab" data-pane="plans"><i data-icon="tag"></i>Plans</button>
@@ -22,14 +22,11 @@
     </div>
 
     <section id="plans" role="tabpanel" aria-label="Plans">
-      <div class="actions">
-        <div class="segmented" id="plan-tabs" role="tablist" aria-label="Plan"></div>
-        <div class="segmented" id="billing" role="group" aria-label="Billing period">
-          <button type="button" data-period="month" aria-pressed="true">Monthly</button>
-          <button type="button" data-period="year" aria-pressed="false">Yearly</button>
-        </div>
+      <div class="segmented" id="billing" role="group" aria-label="Billing period">
+        <button type="button" data-period="month" aria-pressed="true">Monthly</button>
+        <button type="button" data-period="year" aria-pressed="false">Yearly</button>
       </div>
-      <div id="plan-panels" class="switcher"></div>
+      <div class="plans card" id="plan-list"></div>
     </section>
 
     <section id="compare" class="card" role="tabpanel" aria-label="Compare plans" hidden>

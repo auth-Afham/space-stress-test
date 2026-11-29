@@ -102,7 +102,7 @@ const MODELS = { beam: beamModel, rover: roverModel };
 export function createView(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  container.append(renderer.domElement);
+  container.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x10141c);

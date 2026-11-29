@@ -5,6 +5,8 @@ const EGGS = {
     note: "A reporter's paraphrase of the last data from NASA's Opportunity rover in 2018. The rover sent readings, not these words.",
     link: "https://science.nasa.gov/mission/mer-opportunity/",
     linkText: "Read about Opportunity",
+    picture: "/assets/img/mars-rover.jpg",
+    credit: "Photo of a later rover, Perseverance: NASA/JPL-Caltech/MSSS",
   },
   moon: {
     quote: "Lower gravity won't save a top-heavy rover.",
@@ -22,7 +24,7 @@ function node(tag, text) {
   return created;
 }
 
-function reveal({ quote, note, link, linkText }) {
+function reveal({ quote, note, link, linkText, picture, credit }) {
   const dialog = document.createElement("dialog");
   dialog.className = "egg card";
   const anchor = node("a", linkText);
@@ -32,6 +34,13 @@ function reveal({ quote, note, link, linkText }) {
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => dialog.remove());
   dialog.append(node("h2", quote), node("p", note), anchor, close);
+  if (picture) {
+    const figure = document.createElement("figure");
+    const image = document.createElement("img");
+    Object.assign(image, { src: picture, alt: "A rover on Mars" });
+    figure.append(image, node("figcaption", credit));
+    dialog.prepend(figure);
+  }
   document.body.append(dialog);
   dialog.showModal();
 }

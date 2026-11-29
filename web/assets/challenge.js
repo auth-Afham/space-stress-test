@@ -4,6 +4,8 @@ import { icon } from "/assets/icons.js";
 import { enableArrowKeys, selectTab } from "/assets/tabs.js";
 
 const RUN_LIMIT_MS = 10000;
+const SLOW_LOAD_MS = 15000; // say that a download is slow
+const LOAD_LIMIT_MS = 60000; // explain, and offer to retry
 const MODE_KEY = "layout-mode";
 const NARROW = matchMedia("(max-width: 860px)");
 
@@ -26,6 +28,9 @@ let timer;
 let view = null;
 let last = null; // the latest reply from the checker
 let drawn = false; // whether the opening run has happened
+let pinned = null; // design A, kept for comparison
+let loadTimers = [];
+let loadProblem = false; // the message on screen is about loading Python
 
 /* ---------- Panels: two halves with a switcher each, or one panel ---------- */
 
@@ -83,20 +88,45 @@ function firstRun() {
   run();
 }
 
+function stopLoadTimers() {
+  loadTimers.forEach(clearTimeout);
+}
+
+function loadFailed(detail) {
+  stopLoadTimers();
+  status.textContent = "Python couldn't load";
+  explain("Python couldn't be downloaded. Check your connection or content blocker, then press Retry.", true);
+  console.error(detail);
+}
+
 function startWorker() {
   ready = false;
   setBusy(false);
   status.textContent = "Loading Python…";
+  stopLoadTimers();
+  loadTimers = [
+    setTimeout(() => {
+      status.textContent = "Still downloading Python…";
+    }, SLOW_LOAD_MS),
+    setTimeout(() => {
+      explain(
+        `Python is still downloading after ${LOAD_LIMIT_MS / 1000} seconds. Your connection may be slow or interrupted. Wait, or press Retry.`,
+        true,
+      );
+    }, LOAD_LIMIT_MS),
+  ];
   worker = new Worker("/assets/runner.worker.js");
+  worker.onerror = () => loadFailed("the Python runner could not start");
   worker.onmessage = ({ data }) => {
     if (data.type === "ready") {
+      stopLoadTimers();
+      if (loadProblem) explain(null);
       ready = true;
       setBusy(false);
       status.textContent = "Ready";
       firstRun();
     } else if (data.type === "failed") {
-      status.textContent = "Python couldn't load. Check your connection and reload.";
-      console.error(data.error);
+      loadFailed(data.error);
     } else {
       clearTimeout(timer);
       setBusy(false);
@@ -142,6 +172,42 @@ function runAndShow() {
 
 /* ---------- Output ---------- */
 
+// Anything that stops a result is explained under the panels and over the 3D view.
+function explain(reason, retry = false) {
+  loadProblem = retry;
+  $("#retry").hidden = !retry;
+  $("#problem").hidden = !reason;
+  $("#problem-text").textContent = reason ? `No result: ${reason}` : "";
+  $("#view-message").hidden = !reason;
+  $("#view-reason").textContent = reason ? reason[0].toUpperCase() + reason.slice(1) : "";
+}
+
+function compare() {
+  const box = $("#comparison");
+  const current = last?.ok ? last.report : null;
+  $("#pin").disabled = !current;
+  $("#unpin").hidden = !pinned;
+  if (!pinned) {
+    box.replaceChildren();
+    return;
+  }
+  const outcome = (report) => (report ? (report.passed ? "PASS" : "FAIL") : "No result");
+  const names = [...new Set([...Object.keys(pinned.params), ...Object.keys(current?.params ?? {})])];
+  const rows = [
+    ["Compare", "Design A (pinned)", "Design B (current)"],
+    ["Outcome", outcome(pinned), outcome(current)],
+    ...names
+      .filter((name) => current && pinned.params[name] !== current.params[name])
+      .map((name) => [name, String(pinned.params[name]), String(current.params[name])]),
+    ...pinned.metrics.map(([label, value]) => [
+      label,
+      value,
+      current?.metrics.find(([other]) => other === label)?.[1] ?? "–",
+    ]),
+  ];
+  box.replaceChildren(table(rows.map((row) => row.map((text) => [text]))));
+}
+
 function table(rows) {
   const node = element("table");
   for (const cells of rows) {
@@ -167,10 +233,13 @@ function render(reply) {
   output.textContent = reply.output ?? "";
   if (!reply.ok) {
     view?.clear();
+    explain(reply.error);
     setVerdict("No result", false);
     results.replaceChildren(element("p", "No result", "verdict fail"), element("p", reply.error));
+    compare();
     return;
   }
+  explain(null);
   const { report } = reply;
   const text = report.passed ? (report.bonus ? "PASS with bonus" : "PASS") : "FAIL";
   setVerdict(text, report.passed);
@@ -189,9 +258,20 @@ function render(reply) {
   if (report.passed && read(solvedKey(challenge.id)) !== "bonus") {
     write(solvedKey(challenge.id), report.bonus ? "bonus" : "passed");
   }
-  view?.show(report);
+  draw(report);
+  compare();
   // A queued run means the code has moved on: don't move sliders back to older values.
   if (!rerun) syncControls(report.params);
+}
+
+function draw(report) {
+  try {
+    view?.show(report);
+  } catch (error) {
+    console.error(error);
+    $("#view-message").hidden = false;
+    $("#view-reason").textContent = "The 3D drawing failed on this device. The results are still correct.";
+  }
 }
 
 function answer(question) {
@@ -247,7 +327,7 @@ ${lines.join("\n")}
 function setArgument(name, value) {
   const pattern = new RegExp(`^([^#\\n]*\\b${name}\\s*=\\s*)("[^"\\n]*"|'[^'\\n]*'|[\\d.]+)`, "m");
   if (!pattern.test(code.value)) {
-    status.textContent = `Couldn't find ${name}=… in your code. Edit it by hand or press Reset.`;
+    explain(`the slider couldn't find ${name}=… in your code. Edit the value by hand or press Reset.`);
     return false;
   }
   code.value = code.value.replace(pattern, (_, start) => start + value);
@@ -321,6 +401,20 @@ $("#reset").addEventListener("click", () => {
   write(codeKey(challenge.id), starter);
   run();
 });
+$("#retry").addEventListener("click", () => {
+  worker.terminate();
+  explain(null);
+  startWorker();
+});
+$("#pin").addEventListener("click", () => {
+  if (!last?.ok) return;
+  pinned = last.report;
+  compare();
+});
+$("#unpin").addEventListener("click", () => {
+  pinned = null;
+  compare();
+});
 $("#vibrate").addEventListener("change", (event) => view?.setVibrate(event.target.checked));
 
 /* ---------- Start ---------- */
@@ -364,15 +458,23 @@ async function start() {
   firstRun();
 
   // The 3D view loads separately: the challenge still works without it.
+  const slowView = setTimeout(() => {
+    $("#view-status").textContent = "The 3D view is still downloading. Results work without it; reload the page to retry.";
+  }, SLOW_LOAD_MS);
   import("/assets/view.js")
     .then(({ createView }) => {
       view = createView($("#view"));
+      clearTimeout(slowView);
+      $("#view-status").hidden = true;
       view.setVibrate($("#vibrate").checked);
-      if (last?.ok) view.show(last.report);
+      if (last?.ok) draw(last.report);
     })
     .catch((error) => {
       console.error(error);
-      $("#view").replaceChildren(element("p", "The 3D view isn't available on this device."));
+      clearTimeout(slowView);
+      $("#view-status").hidden = false;
+      $("#view-status").textContent =
+        "The 3D view isn't available: this device may lack WebGL, or the 3D library didn't download. Results still work.";
     });
 }
 

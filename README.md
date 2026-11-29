@@ -38,3 +38,18 @@ uv run uvicorn api.main:app --reload    # docs at http://127.0.0.1:8000/docs
 Set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`), then use `--llm` or `"use_llm": true`. This sends the report facts and your question to Google, so don't use it on designs you can't share.
 
 The example report holds invented test values. It is not a solver result.
+
+## Code reading tracker
+
+```powershell
+uv run python tools/sync_review_tracker.py
+```
+
+Updates `private/trackers.xlsx` (git ignores it). Close it in Excel first.
+
+1. Run the command to refresh the file list and line counts.
+2. Read some code, then add a row in **Reading Log**: date, file, line range, minutes and what you found.
+3. Check **Code Dashboard** for today's lines, your streak and coverage.
+
+Use "Re-read" for lines you have logged before. Targets are the yellow cells on the dashboard.
+

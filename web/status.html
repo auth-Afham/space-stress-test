@@ -13,7 +13,7 @@
 <body>
   <site-header></site-header>
   <main>
-    <h1>Status</h1>
+    <h1><i data-icon="pulse"></i>Status</h1>
     <div class="segmented switcher" role="tablist" aria-label="Status views" data-switcher>
       <button type="button" role="tab" data-pane="live">Live checks</button>
       <button type="button" role="tab" data-pane="simulated">Cloud HPC (simulated)</button>
@@ -22,9 +22,9 @@
     <section id="live" role="tabpanel" aria-label="Live checks">
       <p class="muted">Tested from your browser when this page loads.</p>
       <ul class="stack">
-        <li class="card"><h2>This website's server</h2><p><span class="badge" data-check="/health">Checking…</span></p></li>
-        <li class="card"><h2>Python runtime download</h2><p><span class="badge" data-check="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js">Checking…</span></p></li>
-        <li class="card"><h2>3D library download</h2><p><span class="badge" data-check="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">Checking…</span></p></li>
+        <li class="card"><h2><i data-icon="server"></i>This website's server</h2><p><span class="badge" data-check="/health">Checking…</span></p></li>
+        <li class="card"><h2><i data-icon="code"></i>Python runtime download</h2><p><span class="badge" data-check="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js">Checking…</span></p></li>
+        <li class="card"><h2><i data-icon="cube"></i>3D library download</h2><p><span class="badge" data-check="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">Checking…</span></p></li>
       </ul>
       <button type="button" id="again">Check again</button>
     </section>
@@ -32,9 +32,9 @@
     <section id="simulated" role="tabpanel" aria-label="Cloud HPC, simulated" hidden>
       <p><strong>This is a demonstration. No cloud HPC cluster exists</strong>, and the challenges don't depend on one.</p>
       <ul class="stack">
-        <li class="card"><h2>Job queue</h2><p><span class="badge">Simulated: ready</span></p></li>
-        <li class="card"><h2>Solver workers</h2><p><span class="badge">Simulated: idle</span></p></li>
-        <li class="card"><h2>Result storage</h2><p><span class="badge">Simulated: ready</span></p></li>
+        <li class="card"><h2><i data-icon="sliders"></i>Job queue</h2><p><span class="badge">Simulated: ready</span></p></li>
+        <li class="card"><h2><i data-icon="server"></i>Solver workers</h2><p><span class="badge">Simulated: idle</span></p></li>
+        <li class="card"><h2><i data-icon="box"></i>Result storage</h2><p><span class="badge">Simulated: ready</span></p></li>
       </ul>
     </section>
   </main>

@@ -11,12 +11,17 @@ function card(challenge) {
   const item = element("li", "", "card");
   const link = element("a", "", "card-link");
   link.href = `/challenge.html?id=${encodeURIComponent(challenge.id)}`;
-  link.innerHTML = icon(challenge.kind === "rover" ? "rover" : "cube"); // fixed markup, no data
+  const picture = element("img", "", "thumb");
+  Object.assign(picture, { src: `/assets/img/${challenge.id}.svg`, alt: "", width: 400, height: 240 });
+  link.append(picture);
   const body = element("div");
   const details = element("p", `${challenge.topic} · ${challenge.level} `, "muted");
   const done = SOLVED[read(solvedKey(challenge.id))];
   if (done) details.append(element("span", done, "badge pass"));
-  body.append(element("h2", challenge.title), element("p", challenge.summary), details);
+  const heading = element("h2");
+  heading.innerHTML = icon(challenge.kind === "rover" ? "rover" : "cube"); // fixed markup, no data
+  heading.append(challenge.title);
+  body.append(heading, element("p", challenge.summary), details);
   link.append(body);
   item.append(link);
   return item;

@@ -39,3 +39,14 @@
 - Plan prices are invented, labelled illustrative, and nothing can be bought.
 - Privacy notice and terms are unreviewed drafts, in English only, and claim no PDPA compliance.
 - Not built: accounts, bot management, language switcher, reviews (none exist) and careers (no vacancies).
+
+## 2026-11-29: fourth web release
+- Header and footer list the same links and notice but look different: dropdown bar above, dark site map below.
+- The challenge workspace fills the first screen; the footer is below it.
+- All four plans show side by side in one panel at 1000 px or wider, otherwise in one column.
+- Every refusal or load failure is explained under the panels, and over the 3D view when there is no shape. The small-deflection message states the smallest usable height.
+- Photos are from NASA's image library with credits. Drawings are original SVG files.
+- Malay covers the menu, home page and privacy notice. Other pages say they are untranslated.
+- Design comparison keeps one pinned design in memory for the current page only.
+- The code reading tracker counts only first reads towards coverage, flags overlaps, and flags more than 500 lines an hour.
+- If Python has not loaded after 15 seconds the status says it is slow; after 60 seconds a message offers Retry.

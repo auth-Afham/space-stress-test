@@ -10,7 +10,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "httpx"]
+dev = [
+    "pytest",
+    "httpx",
+    "openpyxl>=3.1.5",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

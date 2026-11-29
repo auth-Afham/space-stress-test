@@ -45,3 +45,13 @@
 - 97 unit tests pass. 2204 browser checks passed in headless Edge, including simulated TV browser names.
 
 **Not tested:** a real television, TV remote, other browsers, real phones, screen readers.
+
+## 2026-11-29: fourth web release
+**Done**
+- New header and footer designs, side-by-side plans, pictures and more icons.
+- Explained refusals and load failures; design comparison; partial Malay.
+- Code reading tracker (`tools/sync_review_tracker.py`).
+
+**Not done:** accounts, bot management, reviews, careers, full translation, public hosting.
+
+**Not tested:** a real television, other browsers, real phones, screen readers. The Malay text has not been checked by a fluent reviewer.

@@ -14,19 +14,25 @@
   <site-header></site-header>
   <main>
     <section class="hero">
-      <h1>Can your design survive?</h1>
-      <p>Change a bracket or a rover with code or sliders, run it in your browser, and see whether it passes and why.</p>
-      <a class="button primary" href="/challenges.html"><i data-icon="target"></i>Browse challenges</a>
+      <div>
+        <h1 data-i18n="home.title">Can your design survive?</h1>
+        <p data-i18n="home.lead">Change a bracket or a rover with code or sliders, run it in your browser, and see whether it passes and why.</p>
+        <a class="button primary" href="/challenges.html"><i data-icon="target"></i><span data-i18n="home.cta">Browse challenges</span></a>
+      </div>
+      <figure>
+        <img src="/assets/img/cubesat-orbit.jpg" width="1280" height="853" alt="A small satellite leaving the International Space Station above Earth">
+        <figcaption>Photo: NASA</figcaption>
+      </figure>
     </section>
     <div class="segmented switcher" role="tablist" aria-label="How it works" data-switcher>
-      <button type="button" role="tab" data-pane="step-change"><i data-icon="sliders"></i>1. Change</button>
-      <button type="button" role="tab" data-pane="step-run"><i data-icon="play"></i>2. Run</button>
-      <button type="button" role="tab" data-pane="step-check"><i data-icon="check"></i>3. Check</button>
+      <button type="button" role="tab" data-pane="step-change"><i data-icon="sliders"></i><span data-i18n="home.change">1. Change</span></button>
+      <button type="button" role="tab" data-pane="step-run"><i data-icon="play"></i><span data-i18n="home.run">2. Run</span></button>
+      <button type="button" role="tab" data-pane="step-check"><i data-icon="check"></i><span data-i18n="home.check">3. Check</span></button>
     </div>
-    <div class="card" id="step-change" role="tabpanel">Pick a material and dimensions, in Python or with sliders.</div>
-    <div class="card" id="step-run" role="tabpanel" hidden>Python runs on your own device. Your code isn't uploaded.</div>
-    <div class="card" id="step-check" role="tabpanel" hidden>Compare your result with the targets, view it in 3D, and ask the helper why it failed.</div>
-    <p class="muted">Today: challenges using textbook formulas. Finite element analysis of uploaded designs is planned, not built.</p>
+    <div class="card" data-i18n="home.change.text" id="step-change" role="tabpanel">Pick a material and dimensions, in Python or with sliders.</div>
+    <div class="card" data-i18n="home.run.text" id="step-run" role="tabpanel" hidden>Python runs on your own device. Your code isn't uploaded.</div>
+    <div class="card" data-i18n="home.check.text" id="step-check" role="tabpanel" hidden>Compare your result with the targets, view it in 3D, and ask the helper why it failed.</div>
+    <p class="muted" data-i18n="home.today">Today: challenges using textbook formulas. Finite element analysis of uploaded designs is planned, not built.</p>
   </main>
   <site-footer></site-footer>
 </body>

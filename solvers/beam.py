@@ -102,10 +102,13 @@ class Beam:
 
         deflection_m = self.tip_force_N * length_m**3 / (3 * modulus_Pa * inertia_m4)
         if deflection_m > MAX_DEFLECTION_RATIO * length_m:
+            # From d = 4 F L^3 / (E b h^3) <= ratio x L, solved for h.
+            needed_m = (4 * self.tip_force_N * length_m**2 / (MAX_DEFLECTION_RATIO * modulus_Pa * width_m)) ** (1 / 3)
+            needed_mm = math.ceil(needed_m * 10000) / 10
             raise OutOfRange(
-                f"tip deflection would be {deflection_m * 1000:.1f} mm, over "
-                f"{MAX_DEFLECTION_RATIO:.0%} of the length. Small-deflection theory does not apply; "
-                "make the beam stiffer"
+                f"the tip would bend {deflection_m * 1000:.1f} mm, more than {MAX_DEFLECTION_RATIO:.0%} of the "
+                f"length. These beam formulas are only valid for small bending, so no numbers or 3D shape are "
+                f"shown. At {self.width_mm:g} mm width, use a height of at least {needed_mm:g} mm, or widen the beam"
             )
         stress_MPa = self.tip_force_N * length_m * (height_m / 2) / inertia_m4 / 1e6
         frequency_Hz = (FIRST_MODE_ROOT**2 / (2 * math.pi * length_m**2)) * math.sqrt(
