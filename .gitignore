@@ -7,3 +7,5 @@ Public Features.txt
 # Personal notes kept in the project folder
 /*.txt
 .wrangler/
+stormwatch/logs/
+Disaster Simulation/

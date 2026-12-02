@@ -1,0 +1,42 @@
+[
+ {
+  "time_tag": "2026-12-02T08:17:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 380.1,
+  "proton_temperature": 124486,
+  "proton_density": 2.71
+ },
+ {
+  "time_tag": "2026-12-02T08:16:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 379.6,
+  "proton_temperature": 112089,
+  "proton_density": 2.85
+ },
+ {
+  "time_tag": "2026-12-02T08:15:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 376.1,
+  "proton_temperature": 90814,
+  "proton_density": 2.67
+ },
+ {
+  "time_tag": "2026-12-02T08:18:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 394.41,
+  "proton_temperature": 126634,
+  "proton_density": 3.57
+ },
+ {
+  "time_tag": "2026-12-01T16:56:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": null,
+  "proton_temperature": null,
+  "proton_density": null
+ }
+]

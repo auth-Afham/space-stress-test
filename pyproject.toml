@@ -15,6 +15,7 @@ dev = [
     "httpx",
     "openpyxl>=3.1.5",
     "nodejs-wheel-binaries>=24.19.0",
+    "numpy>=2.4.6",
 ]
 
 [tool.pytest.ini_options]
