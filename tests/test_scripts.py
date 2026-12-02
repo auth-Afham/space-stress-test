@@ -7,9 +7,18 @@ import nodejs_wheel
 import pytest
 
 ASSETS = Path(__file__).parents[1] / "web" / "assets"
-NODE = next(Path(nodejs_wheel.__file__).parent.rglob("node.exe"), None) or next(
-    Path(nodejs_wheel.__file__).parent.rglob("node")
-)
+
+def _find_node() -> Path:
+    """The node program itself. Matching on the name alone can hit a folder such as share/doc/node."""
+    root = Path(nodejs_wheel.__file__).parent
+    for name in ("node.exe", "node"):
+        for candidate in sorted(root.rglob(name)):
+            if candidate.is_file():
+                return candidate
+    raise FileNotFoundError("node was not found inside nodejs_wheel")
+
+
+NODE = _find_node()
 
 
 @pytest.mark.parametrize("script", sorted(ASSETS.rglob("*.js")), ids=lambda path: path.name)
