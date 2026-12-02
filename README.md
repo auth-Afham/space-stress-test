@@ -19,7 +19,7 @@ A new challenge of an existing kind needs a picture in `web/assets/img/<id>.svg`
 
 Accounts and payments are demonstrations that live in the visitor's browser. Do not treat them as security.
 
-The site is live at https://space-stress-test.onrender.com (free tier, so the first visit after idle can take about a minute). Fonts in
+The site is live at https://space-stress-test.pages.dev (Cloudflare Pages), which forwards `/api` to the backend at https://space-stress-test.onrender.com (free tier, so the first visit after idle can take about a minute). Fonts in
 `web/assets/fonts/` are under the SIL Open Font License; keep the licence files beside them.
 
 ## Run
