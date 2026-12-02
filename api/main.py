@@ -32,7 +32,14 @@ BROWSER_FILES = {
 # Some Windows installs map .js to text/plain, which browsers refuse to run as a module.
 mimetypes.add_type("text/javascript", ".js")
 
-app = FastAPI(title="space-stress-test")
+# Interactive API docs list every endpoint, so the public deployment (PRODUCTION=1) hides them.
+PRODUCTION = bool(os.environ.get("PRODUCTION"))
+app = FastAPI(
+    title="space-stress-test",
+    docs_url=None if PRODUCTION else "/docs",
+    redoc_url=None if PRODUCTION else "/redoc",
+    openapi_url=None if PRODUCTION else "/openapi.json",
+)
 app.include_router(admin_router)
 LOGGED_PREFIXES = ("/api/", "/health", "/reports/")
 

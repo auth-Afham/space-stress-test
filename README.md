@@ -1,6 +1,13 @@
 # space-stress-test
+[![Tests](https://github.com/auth-Afham/space-stress-test/actions/workflows/test.yml/badge.svg)](https://github.com/auth-Afham/space-stress-test/actions/workflows/test.yml)
 
-Private. A planned stress-testing service for space hardware designs (no rockets). See [SPEC.md](SPEC.md).
+A portfolio project: a website of in-browser space-engineering challenges (beams, rovers, drones, orbits) with a tested Python solver library, a FastAPI backend, and a report explainer. **Live demo: <https://space-stress-test.pages.dev>**
+
+Built by [Afham](https://github.com/auth-Afham) with AI assistance, to practise Python, testing, cloud deployment and code review. It is also the start of a planned stress-testing service for space hardware designs (no rockets); the roadmap is in [SPEC.md](SPEC.md) and the plan is not built yet.
+
+Highlights: Python and FastAPI, solver tests with pytest, a vanilla-JS front end in English, Malay and Japanese, CI/CD to Cloudflare Pages and Render, and a fail-closed, rate-limited admin API.
+
+Licence: all rights reserved, so the code is here to read, not to reuse. See [LICENSE](LICENSE).
 
 **Status:** a website with twelve in-browser challenges, demo accounts and a simulated checkout, and the report explainer. There is no meshing or finite element solver yet, so this cannot analyse an uploaded design.
 
@@ -36,7 +43,7 @@ API:
 
 ```powershell
 $env:API_KEY = "choose-a-key"
-uv run uvicorn api.main:app --reload    # docs at http://127.0.0.1:8000/docs
+uv run uvicorn api.main:app --reload    # docs at http://127.0.0.1:8000/docs (hidden when PRODUCTION is set)
 ```
 
 `POST /reports/explain` takes `{"report": {...}, "question": "...", "use_llm": false}` with an `X-API-Key` header.

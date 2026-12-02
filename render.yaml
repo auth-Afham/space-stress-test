@@ -9,6 +9,8 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
+      - key: PRODUCTION
+        value: "1"
       - key: ADMIN_KEY
         generateValue: true
       - key: API_KEY
