@@ -32,7 +32,9 @@ BROWSER_FILES = {
 # Some Windows installs map .js to text/plain, which browsers refuse to run as a module.
 mimetypes.add_type("text/javascript", ".js")
 
-# Interactive API docs list every endpoint, so the public deployment (PRODUCTION=1) hides them.
+# The public deployment (PRODUCTION=1) is API-only: the website is served by Cloudflare Pages, and the
+# interactive API docs would list every endpoint, so both are switched off.
+FRONTEND_URL = "https://space-stress-test.pages.dev"
 PRODUCTION = bool(os.environ.get("PRODUCTION"))
 app = FastAPI(
     title="space-stress-test",
@@ -87,5 +89,10 @@ def browser_file(path: str) -> FileResponse:
     return FileResponse(ROOT / path, media_type="text/plain")
 
 
-# Keep last: it answers every path not matched above.
-app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
+if PRODUCTION:
+    @app.get("/", include_in_schema=False)
+    def root() -> dict[str, str]:
+        return {"service": "space-stress-test API", "website": FRONTEND_URL}
+else:
+    # Keep last: it answers every path not matched above.
+    app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
