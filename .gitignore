@@ -1,13 +1,44 @@
+# Secrets and credentials. Never commit these.
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+
+# Private data: admin database, trackers and spreadsheets
+private/
+*.db
+*.sqlite
+*.sqlite3
+*.xlsx
+*.xls
+
+# Personal notes and local-only folders
+/*.txt
+Public Features.txt
+Disaster Simulation/
+_quarantine/
+
+# Generated at run or deploy time
+web/py/
+stormwatch/logs/
+
+# Python
 .venv/
 __pycache__/
+*.py[cod]
 .pytest_cache/
-.env
-private/
-Public Features.txt
-# Personal notes kept in the project folder
-/*.txt
+.mypy_cache/
+.ruff_cache/
+
+# Tool caches
 .wrangler/
-stormwatch/logs/
-Disaster Simulation/
-web/py/
-_quarantine/
+node_modules/
+
+# Editors and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
