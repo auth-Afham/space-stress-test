@@ -71,8 +71,9 @@ def test_library_versions_match_across_files() -> None:
     status = (WEB / "status.html").read_text(encoding="utf-8")
     worker = (WEB / "assets" / "runner.worker.js").read_text(encoding="utf-8")
     challenge = (WEB / "challenge.html").read_text(encoding="utf-8")
-    for pattern, source in [(r"pyodide/v[\d.]+", worker), (r"three@[\d.]+", challenge)]:
-        assert set(re.findall(pattern, status)) == set(re.findall(pattern, source))
+    pyodide_in_worker = {"pyodide/v" + v for v in re.findall(r'PYODIDE_VERSION = "([\d.]+)"', worker)}
+    assert pyodide_in_worker and set(re.findall(r"pyodide/v[\d.]+", status)) == pyodide_in_worker
+    assert set(re.findall(r"three@[\d.]+", status)) == set(re.findall(r"three@[\d.]+", challenge))
 
 
 def test_runner_loads_every_browser_file() -> None:
