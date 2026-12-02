@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Stage the files the in-browser Python runner fetches from /py/
-        run: python3 tools/stage_browser_files.py
+      - name: Stage the runner files (/py/) and a self-hosted copy of Pyodide
+        run: python3 tools/stage_browser_files.py --pyodide
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

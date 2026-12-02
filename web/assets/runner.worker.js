@@ -1,5 +1,9 @@
 // Runs Python off the main thread so a long or endless script can be stopped.
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+// Keep PYODIDE_VERSION in step with tools/stage_browser_files.py. The deployed site hosts Pyodide itself
+// (fast and cached); when that copy is missing, as when running locally, fall back to the public CDN.
+const PYODIDE_VERSION = "0.27.7";
+const PYODIDE_LOCAL = `/pyodide/${PYODIDE_VERSION}/`;
+const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 const FILES = [
   "solvers/__init__.py",
   "solvers/beam.py",
@@ -12,8 +16,14 @@ const FILES = [
 ];
 
 async function load() {
-  importScripts(`${PYODIDE}pyodide.js`);
-  const pyodide = await loadPyodide({ indexURL: PYODIDE });
+  let base = PYODIDE_LOCAL;
+  try {
+    importScripts(`${base}pyodide.js`);
+  } catch {
+    base = PYODIDE_CDN;
+    importScripts(`${base}pyodide.js`);
+  }
+  const pyodide = await loadPyodide({ indexURL: base });
   await pyodide.loadPackage("pyyaml");
   for (const folder of ["solvers", "materials", "challenges"]) {
     pyodide.FS.mkdirTree(`/app/${folder}`);
