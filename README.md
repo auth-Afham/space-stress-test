@@ -5,7 +5,13 @@ A portfolio project: a website of in-browser space-engineering challenges (beams
 
 Built by [Afham](https://github.com/auth-Afham) with AI assistance, to practise Python, testing, cloud deployment and code review. It is also the start of a planned stress-testing service for space hardware designs (no rockets); the roadmap is in [SPEC.md](SPEC.md) and the plan is not built yet.
 
-Highlights: Python and FastAPI, solver tests with pytest, a vanilla-JS front end in English, Malay and Japanese, CI/CD to Cloudflare Pages and Render, and a fail-closed, rate-limited admin API.
+**Highlights**
+
+- **Spacecraft design:** twelve challenges backed by tested first-order models: satellites, telescopes and deep-space radio links (`solvers/space.py`), a cantilever beam under load, rover tip-over on slopes, and Mars rotorcraft hover. Each solver is checked against hand-worked answers in pytest (278 tests).
+- **Report explainer:** reads a structural report, rejects one whose margins or pass/fail result contradict each other, and explains why a design failed. It is built from code first, and a language model is opt-in.
+- **CRUD back office:** a FastAPI admin API with create, read and update for news posts, a ledger and sales leads, stored in SQLite. It is key-protected, fails closed, and rate-limits wrong keys.
+- **Delivery:** a vanilla-JS site in English, Malay and Japanese, CI/CD to Cloudflare Pages and Render, and a health endpoint.
+- **Roadmap, not built yet:** a real meshing and finite-element worker (Gmsh and CalculiX behind a job queue), which is where the high-performance computing work would start. There is no weather or space-weather modelling in this project.
 
 Licence: all rights reserved, so the code is here to read, not to reuse. See [LICENSE](LICENSE).
 
