@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: space-stress-test
+    runtime: python
+    plan: free
+    buildCommand: pip install fastapi "pydantic>=2" "pyyaml>=6.0.4" uvicorn
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: API_KEY
+        generateValue: true
