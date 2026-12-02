@@ -15,6 +15,14 @@ const FILES = [
   "challenges/challenges.json",
 ];
 
+// Each start-up step reports how long it took, so a slow browser shows where the time went.
+const started = performance.now();
+const timings = {};
+function step(name, label) {
+  timings[name] = Math.round(performance.now() - started) / 1000;
+  postMessage({ type: "progress", step: name, label, seconds: timings[name] });
+}
+
 async function load() {
   let base = PYODIDE_LOCAL;
   try {
@@ -23,8 +31,11 @@ async function load() {
     base = PYODIDE_CDN;
     importScripts(`${base}pyodide.js`);
   }
+  step("script", "Starting Python…");
   const pyodide = await loadPyodide({ indexURL: base });
+  step("runtime", "Loading libraries…");
   await pyodide.loadPackage("pyyaml");
+  step("libraries", "Loading solvers…");
   for (const folder of ["solvers", "materials", "challenges"]) {
     pyodide.FS.mkdirTree(`/app/${folder}`);
   }
@@ -34,12 +45,14 @@ async function load() {
     pyodide.FS.writeFile(`/app/${file}`, await response.text());
   }
   pyodide.runPython("import sys; sys.path.insert(0, '/app')");
-  return pyodide.pyimport("solvers.challenge");
+  const challenge = pyodide.pyimport("solvers.challenge");
+  step("solvers", "Ready");
+  return challenge;
 }
 
 const ready = load();
 ready.then(
-  () => postMessage({ type: "ready" }),
+  () => postMessage({ type: "ready", timings }),
   (error) => postMessage({ type: "failed", error: String(error) }),
 );
 

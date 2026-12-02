@@ -126,7 +126,11 @@ function startWorker() {
   worker = new Worker("/assets/runner.worker.js");
   worker.onerror = () => loadFailed("the Python runner could not start");
   worker.onmessage = ({ data }) => {
-    if (data.type === "ready") {
+    if (data.type === "progress") {
+      if (!ready) status.textContent = `${data.label} (${data.seconds.toFixed(1)} s)`;
+    } else if (data.type === "ready") {
+      // Seconds since the runner started, per step. Open the browser console to see where a slow start went.
+      console.info("Python start-up timings (s)", data.timings);
       stopLoadTimers();
       if (loadProblem) explain(null);
       ready = true;
