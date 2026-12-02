@@ -10,6 +10,7 @@ import { enableArrowKeys, selectTab } from "/assets/tabs.js";
 const RUN_LIMIT_MS = 10000;
 const SLOW_LOAD_MS = 15000; // say that a download is slow
 const LOAD_LIMIT_MS = 60000; // explain, and offer to retry
+const SLOW_CPU_MS = 200; // the worker's speed test takes about 15 ms normally and about 400 ms without the JIT
 const MODE_KEY = "layout-mode";
 const NARROW = matchMedia("(max-width: 860px)");
 const PICKER_PAGE = 4; // challenges on one page of the picker
@@ -126,9 +127,12 @@ function startWorker() {
   worker = new Worker("/assets/runner.worker.js");
   worker.onerror = () => loadFailed("the Python runner could not start");
   worker.onmessage = ({ data }) => {
-    if (data.type === "progress") {
+    if (data.type === "speed") {
+      $("#slow-note").hidden = !(data.ms > SLOW_CPU_MS);
+    } else if (data.type === "progress") {
       if (!ready) status.textContent = `${data.label} (${data.seconds.toFixed(1)} s)`;
     } else if (data.type === "ready") {
+      $("#slow-note").hidden = true;
       // Seconds since the runner started, per step. Open the browser console to see where a slow start went.
       console.info("Python start-up timings (s)", data.timings);
       stopLoadTimers();

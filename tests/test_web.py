@@ -104,3 +104,11 @@ def test_runner_files_are_served(path: str) -> None:
 )
 def test_other_project_files_are_not_served(path: str) -> None:
     assert client.get(path).status_code == 404
+
+
+def test_slow_browser_note_is_wired_up() -> None:
+    page = (WEB / "challenge.html").read_text(encoding="utf-8")
+    script = (WEB / "assets" / "challenge.js").read_text(encoding="utf-8")
+    worker = (WEB / "assets" / "runner.worker.js").read_text(encoding="utf-8")
+    assert 'id="slow-note"' in page and "hidden" in page.split('id="slow-note"')[1].split(">")[0]
+    assert 'data.type === "speed"' in script and 'type: "speed"' in worker

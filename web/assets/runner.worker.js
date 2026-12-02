@@ -23,7 +23,19 @@ function step(name, label) {
   postMessage({ type: "progress", step: name, label, seconds: timings[name] });
 }
 
+// A short loop that a normal browser finishes in a few milliseconds. A browser that has switched off
+// the JavaScript speed-up (for example Edge with Enhanced security on Strict) takes hundreds, and also
+// starts Python 10 to 20 times slower, so the page warns the visitor.
+function measureSpeed() {
+  const begin = performance.now();
+  let total = 0;
+  for (let i = 0; i < 1e7; i++) total += i;
+  const ms = performance.now() - begin;
+  return total < 0 ? 0 : ms; // the test on total keeps the loop from being optimised away
+}
+
 async function load() {
+  postMessage({ type: "speed", ms: Math.round(measureSpeed()) });
   let base = PYODIDE_LOCAL;
   try {
     importScripts(`${base}pyodide.js`);
