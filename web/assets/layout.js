@@ -64,7 +64,7 @@ const label = (item) => t(`nav.${item.label.toLowerCase().replace(" ", "")}`, it
 const currentMark = (href) => (href === here ? ' aria-current="page"' : "");
 const link = (item, withIcon = true) =>
   `<a href="${item.href}"${currentMark(item.href)}>${withIcon ? icon(item.icon) : ""}<span>${label(item)}</span></a>`;
-const brand = () => `<a class="brand" href="/">${icon("rocket")}<span>Space Stress Test</span></a>`;
+const brand = () => `<a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="28" height="28"><span>Space Stress Test</span></a>`;
 const demo = () => `<span class="demo">${t("demo", "Demo only")}</span>`;
 
 function dropdown(className, summary, content) {

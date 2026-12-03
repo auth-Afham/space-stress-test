@@ -3,9 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Space Stress Test</title>
-  <meta name="description" content="Design brackets, rovers, satellites and telescopes in your browser.">
-  <link rel="icon" href="data:,">
+  <title>Space Stress Test: can your design survive?</title>
+  <meta name="description" content="Twelve free space-engineering challenges that run real Python in your browser. Bend a bracket, tip a rover, call home from deep space.">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0d22">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Space Stress Test">
+  <meta property="og:title" content="Space Stress Test: can your design survive?">
+  <meta property="og:description" content="Twelve free space-engineering challenges that run real Python in your browser. Bend a bracket, tip a rover, call home from deep space.">
+  <meta property="og:url" content="https://space-stress-test.pages.dev/">
+  <meta property="og:image" content="https://space-stress-test.pages.dev/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Space Stress Test: can your design survive?">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="module" src="/assets/layout.js"></script>
   <script type="module" src="/assets/tabs.js"></script>
@@ -16,12 +30,12 @@
     <section class="hero">
       <div>
         <h1 data-i18n="home.title">Can your design survive?</h1>
-        <p class="lead" data-i18n="home.lead">Design brackets, rovers, satellites and telescopes with code or sliders, and find out whether they work and why.</p>
+        <p class="lead" data-i18n="home.lead">Bend a bracket. Tip a rover. Phone home from Voyager's distance. Change the design, run real Python in your browser, and find out whether it survives, and why.</p>
         <div class="actions">
-          <a class="button primary large" href="/login.html?tab=register" data-i18n="home.cta">Start free</a>
-          <a class="button large" href="/challenges.html" data-i18n="home.browse">Browse challenges</a>
+          <a class="button primary large" href="/challenge.html?id=ruler-bend" data-i18n="home.cta">Launch your first test</a>
+          <a class="button large" href="/challenges.html" data-i18n="home.browse">See all 12 challenges</a>
         </div>
-        <p class="muted" data-i18n="home.facts">12 challenges · runs in your browser · nothing to install</p>
+        <p class="muted" data-i18n="home.facts">Free · no sign-up · nothing to install</p>
       </div>
       <figure>
         <img src="/assets/img/cubesat-orbit.jpg" width="1280" height="853" alt="A small satellite leaving the International Space Station above Earth">
@@ -32,7 +46,7 @@
     <section class="tinted">
       <div class="head">
         <h2 data-i18n="home.missions">Pick your mission</h2>
-        <p data-i18n="home.missions.sub">Four kinds of problem. Choose one and have a go.</p>
+        <p data-i18n="home.missions.sub">Four ways to push a design too far. Pick one.</p>
       </div>
       <div class="switch-row">
         <div class="segmented" data-switcher role="tablist" aria-label="Missions">
@@ -82,7 +96,7 @@
     <section>
       <div class="head">
         <h2 data-i18n="home.how">How it works</h2>
-        <p data-i18n="home.how.sub">Three steps, all on your own device.</p>
+        <p data-i18n="home.how.sub">Change it. Run it. Find out. All on your own device.</p>
       </div>
       <div class="split">
         <img class="picture" src="/assets/img/bracket-lightweight.svg" width="400" height="240" alt="">
@@ -126,6 +140,17 @@
           </ul>
           <a class="button" href="/roadmap.html" data-i18n="home.next.cta">Read the roadmap</a>
         </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="head">
+        <h2 data-i18n="home.sun">Watch the Sun</h2>
+        <p data-i18n="home.sun.sub">Real NOAA data, and a storm model published with its misses.</p>
+      </div>
+      <div class="actions centred">
+        <a class="button primary" href="/spaceweather.html" data-i18n="home.sun.weather">See the solar wind</a>
+        <a class="button" href="/stormforecast.html" data-i18n="home.sun.storm">Try the storm model</a>
       </div>
     </section>
 
@@ -191,8 +216,8 @@
     </section>
 
     <section class="tinted final">
-      <h2 data-i18n="home.final.title">Ready to test your first design?</h2>
-      <a class="button primary large" href="/challenges.html" data-i18n="home.browse">Browse challenges</a>
+      <h2 data-i18n="home.final.title">Think your design will hold? Prove it.</h2>
+      <a class="button primary large" href="/challenges.html" data-i18n="home.browse">See all 12 challenges</a>
     </section>
   </main>
   <site-footer></site-footer>

@@ -877,3 +877,5 @@ main:focus { outline: none; }
 /* Storm forecast scatter plot */
 .plot .ring { fill: none; stroke: var(--text); stroke-width: 2; }
 #results .plot svg { margin-inline: auto; }
+.actions.centred { justify-content: center; }
+.brand img { width: 1.75rem; height: 1.75rem; flex: none; }

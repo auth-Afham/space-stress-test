@@ -119,3 +119,20 @@ def test_skip_link_and_remote_navigation_are_present() -> None:
     tv = (WEB / "assets" / "tv.js").read_text(encoding="utf-8")
     assert 'class="skip" href="#content"' in layout and "a.skip" in layout
     assert "ArrowDown" in tv and "event.defaultPrevented" in tv
+
+
+@pytest.mark.parametrize("page", sorted(WEB.glob("*.html")), ids=lambda path: path.name)
+def test_every_page_has_an_icon_and_a_link_preview(page: Path) -> None:
+    source = page.read_text(encoding="utf-8")
+    assert 'href="/assets/logo.svg"' in source and 'name="twitter:card"' in source
+    for name in ("og:title", "og:description", "og:url", "og:image"):
+        found = re.search(rf'<meta property="{name}" content="([^"]+)">', source)
+        assert found, name
+    image = re.search(r'<meta property="og:image" content="https://[^/]+(/[^"]+)">', source)[1]
+    assert client.get(image).status_code == 200
+
+
+def test_preview_image_is_small_enough_for_messaging_apps() -> None:
+    assert (WEB / "assets" / "og-image.jpg").stat().st_size < 300_000
+    for path in ("/favicon.ico", "/site.webmanifest", "/assets/icon-192.png", "/assets/icon-512.png"):
+        assert client.get(path).status_code == 200, path
