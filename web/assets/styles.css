@@ -521,13 +521,9 @@ input[type="checkbox"] { width: 1.1em; height: 1.1em; }
   .app main { height: auto; }
   .sitemap nav { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .thumb { width: 5.5rem; }
-  .workspace[data-mode="single"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
-  .workspace[data-mode="single"] .tabbar { grid-column: 1; }
-  .workspace[data-mode="single"] .tabbar[data-side="right"] { grid-row: 2; }
-  .workspace[data-mode="single"] .pane { grid-row: 3; height: 70vh; }
+  .workspace[data-mode="single"] .pane { height: 70vh; }
   /* Every tab keeps its name, under the icon. */
   .workspace .tabbar button { flex-direction: column; gap: 0.15rem; min-height: 3.2rem; padding: 0.35rem 0.2rem; font-size: 0.75rem; }
-  .workspace[data-mode="single"] .tabbar[data-side="right"] { border-radius: 0; }
   .toolbar .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #run, #stop { min-width: 6rem; }
   .slider { grid-template-columns: 6.5rem 1fr 4.5rem; }
@@ -823,3 +819,57 @@ dialog.welcome::backdrop { background: rgb(5 7 20 / 0.75); }
 .plot .mark { fill: var(--link); }
 .plot .threshold { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
 .plot .cursor { stroke: var(--muted); stroke-width: 1; }
+
+/* Phones: one row of tabs (inputs then outputs), and the back link shares the title's row. */
+@media (max-width: 860px) {
+  .app main { gap: 0.4rem; padding-block: 0.4rem; }
+  .workspace .tabbar { padding-inline: 0.15rem; }
+  .workspace .tabbar button { padding-inline: 0; font-size: 0.7rem; }
+  .challenge-bar { gap: 0.35rem 0.5rem; }
+  .challenge-bar .back .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .challenge-bar .back { min-width: 2.5rem; min-height: 2.5rem; justify-content: center; }
+  /* The picker takes the rest of the back button's row, so the status and Run buttons wrap below. */
+  .challenge-bar .picker { flex: 1 1 calc(100% - 3.5rem); }
+  .challenge-bar .picker .joined { width: 100%; min-width: 0; }
+}
+
+/* Short screens, such as a phone held sideways: everything above the code in as few rows as possible. */
+@media (max-height: 500px) {
+  .app .topbar { padding-block: 0.15rem calc(0.15rem + 3px); }
+  .app main { gap: 0.25rem; padding-block: 0.25rem; height: auto; }
+  .app .challenge-bar { flex-wrap: nowrap; gap: 0.35rem; }
+  .app .challenge-bar .back .label, .app .challenge-bar #status, .app .toolbar .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .app .challenge-bar .picker { flex: 1 1 0; min-width: 0; }
+  .app .challenge-bar .picker .joined { flex: 1 1 0; min-width: 0; }
+  .app .toolbar { padding: 0.1rem; }
+  .app .toolbar button { height: 2.1rem; }
+  .app #run, .app #stop { min-width: 5rem; font-size: 0.9rem; }
+  .app .workspace .tabbar button { flex-direction: row; justify-content: center; min-height: 2rem; padding-block: 0.15rem; font-size: 0.75rem; }
+  .app .workspace .tabbar button .icon { display: none; }
+  .app .workspace .pane { height: 80dvh; }
+  .app #keys { display: none; }
+}
+
+/* Touch screens: 16px fields stop iPhone Safari zooming in when one is focused. */
+@media (pointer: coarse) {
+  textarea, input:not([type="range"], [type="checkbox"], [type="radio"]), select { font-size: max(16px, 0.92rem); }
+}
+
+/* Text links get a taller target without moving the text around them. */
+main p > a, .sitemap .links a { padding-block: 0.2rem; }
+.brand, .sitemap nav a { min-height: 1.5rem; }
+
+/* Skip link: off screen until it is focused. */
+.skip { position: absolute; left: var(--edge); top: -10rem; z-index: 60; padding: 0.6rem 1rem; background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.skip:focus { top: 0.4rem; }
+main:focus { outline: none; }
+
+/* The mascot fades while it passes behind text, so the words stay readable. */
+.mascot { transition: opacity 0.4s; }
+.mascot.behind-text { opacity: 0.12; }
+
+/* Very little width: drop the previous and next arrows so the title stays readable. The title button
+ * still opens the full list. */
+@media (max-width: 340px), (max-height: 500px) and (max-width: 760px) {
+  .app .challenge-bar #previous, .app .challenge-bar #next { display: none; }
+}

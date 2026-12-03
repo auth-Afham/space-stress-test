@@ -112,3 +112,10 @@ def test_slow_browser_note_is_wired_up() -> None:
     worker = (WEB / "assets" / "runner.worker.js").read_text(encoding="utf-8")
     assert 'id="slow-note"' in page and "hidden" in page.split('id="slow-note"')[1].split(">")[0]
     assert 'data.type === "speed"' in script and 'type: "speed"' in worker
+
+
+def test_skip_link_and_remote_navigation_are_present() -> None:
+    layout = (WEB / "assets" / "layout.js").read_text(encoding="utf-8")
+    tv = (WEB / "assets" / "tv.js").read_text(encoding="utf-8")
+    assert 'class="skip" href="#content"' in layout and "a.skip" in layout
+    assert "ArrowDown" in tv and "event.defaultPrevented" in tv

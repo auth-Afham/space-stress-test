@@ -144,6 +144,7 @@ function header() {
     item.items ? `<p>${label(item)}</p>${item.items.map((c) => link(c)).join("")}` : link(item),
   ).join("");
   return `<header class="topbar">
+    <a class="skip" href="#content">${t("nav.skip", "Skip to content")}</a>
     ${brand()}
     <nav class="primary" aria-label="Main"><ul>${NAV.map(entry).join("")}</ul></nav>
     <div class="extras">${demo()}${displayMenu()}${languageMenu()}<span data-account></span>
@@ -222,6 +223,17 @@ customElements.define("site-header", SiteHeader);
 customElements.define("site-footer", SiteFooter);
 drawIcons();
 addEventListener("account-changed", applyAccent);
+
+/* "Skip to content" moves focus past the menu, whatever id the page's main part has. */
+document.addEventListener("click", (event) => {
+  const skip = event.target.closest("a.skip");
+  const main = document.querySelector("main");
+  if (!skip || !main) return;
+  event.preventDefault();
+  main.tabIndex = -1;
+  main.focus({ preventScroll: true });
+  main.scrollIntoView({ block: "start" });
+});
 
 /* Dropdowns: one open at a time; close on outside click or Escape; stay on screen. */
 const openMenus = () => document.querySelectorAll("details.menu[open]");
