@@ -52,6 +52,15 @@ The [Storm forecast page](https://space-stress-test.pages.dev/stormforecast.html
 
 Possible reasons, not tested: one fixed wind speed for every event, no use of the CME's direction or width, and shocks that outrun the ejecta the model describes. DONKI's links between a CME and a shock are analysts' judgements.
 
+## Test plan: measured wind, on 2023 (written before any 2023 data was fetched)
+
+- **Events:** every 2023 CME that meets the 2024 selection rule, unchanged.
+- **Measured wind:** the mean hourly solar-wind speed in NASA's OMNI dataset over the 24 hours before the CME passed 21.5 solar radii. It uses only what was known at launch. An event with fewer than 12 valid hours is reported and left out of every method.
+- **Nothing tuned:** the drag parameter and the assumed spreads stay as they are.
+- **Main comparison:** mean absolute error on 2023 of the model with measured wind, against the model with a fixed 400 km/s wind, and against always guessing the 2024 average travel time.
+- **Also reported:** bias, RMSE, how often the 80% range held the arrival, a bootstrap interval for the error differences, and 2024 re-run with measured wind.
+- **Whatever the result, it is published here.**
+
 ## Limits
 
 Only checked as above, with large errors. It ignores the CME's direction and shape, changes in the wind along the way, and interactions between ejections. Do not use it for decisions.
