@@ -57,10 +57,10 @@ export const FLOWS = [
 ];
 
 export const INTEGRATIONS = [
-  ["jsDelivr", "Python runtime and 3D library", "Live"],
+  ["jsDelivr", "3D library, and a fallback for the Python runtime", "Live"],
   ["SQLite file in private/", "Admin ledger and request log", "Live, local"],
   ["Gemini API", "Optional report explanations", "Off unless a key is set"],
-  ["GitHub (private repository)", "Source history", "Pushed by hand"],
+  ["GitHub (public repository)", "Source history", "Pushed by hand"],
   ["FPX, DuitNow, Billplz", "Payment demonstration", "Simulated, not connected"],
   ["Cloud HPC", "Job queue, workers, storage", "Simulated, does not exist"],
   ["Gmsh and CalculiX", "Finite element analysis", "Planned"],
@@ -70,7 +70,7 @@ export const OPERATIONS = [
   "Change code on your computer.",
   "Run the tests: uv run pytest.",
   "Review the changes, log your reading in the tracker and sync it.",
-  "Commit and push to the private GitHub repository.",
-  "Not set up yet: automatic tests on push, deployment, monitoring and backups.",
+  "Commit and push to the public GitHub repository.",
+  "Pushing to main runs the tests and deploys. Not set up yet: monitoring and backups.",
   "Back up private/admin.db yourself; git ignores it.",
 ];

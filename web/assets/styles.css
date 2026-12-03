@@ -814,3 +814,12 @@ dialog.welcome::backdrop { background: rgb(5 7 20 / 0.75); }
 .form textarea.long { min-height: 10rem; resize: vertical; }
 .links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
+
+/* Space weather plots */
+.plot svg { display: block; max-width: 100%; touch-action: pan-y; }
+.plot text { fill: var(--muted); font-size: 12px; }
+.plot .grid-line { stroke: var(--border); stroke-width: 1; }
+.plot .series { fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round; }
+.plot .mark { fill: var(--link); }
+.plot .threshold { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+.plot .cursor { stroke: var(--muted); stroke-width: 1; }
