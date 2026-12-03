@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-12-03",
+    "title": "Release 8: live on the web",
+    "items": [
+      "The site is public, with automatic tests and deployment",
+      "A space weather page with NOAA data, refreshed about every 6 hours",
+      "A storm forecast teaching model, published with its test results, including a negative one",
+      "Python now loads from this site, with a note for browsers that run it slowly",
+      "Better layouts on phones, a skip link and remote-control arrow keys in TV mode"
+    ]
+  },
+  {
     "date": "2026-11-29",
     "title": "Release 7: a new look, and learning in the open",
     "items": [

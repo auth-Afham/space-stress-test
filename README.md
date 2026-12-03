@@ -1,7 +1,7 @@
 # space-stress-test
 [![Tests](https://github.com/auth-Afham/space-stress-test/actions/workflows/test.yml/badge.svg)](https://github.com/auth-Afham/space-stress-test/actions/workflows/test.yml)
 
-A portfolio project: a website of in-browser space-engineering challenges (beams, rovers, drones, orbits) with a tested Python solver library, a FastAPI backend, and a report explainer. **Live demo: <https://space-stress-test.pages.dev>**
+A portfolio project: a website of in-browser space-engineering challenges (beams, rovers, drones, orbits) with a tested Python solver library, a FastAPI backend, a report explainer, a live space weather page and a solar storm model published with its test results. **Live demo: <https://space-stress-test.pages.dev>**
 
 ![Home page of Space Stress Test](docs/screenshot-home.png)
 

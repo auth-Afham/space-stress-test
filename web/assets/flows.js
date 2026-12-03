@@ -3,9 +3,9 @@ export const FLOWS = [
   {
     title: "Running a challenge",
     steps: [
-      "The browser loads the page from the FastAPI server.",
-      "A background worker downloads Python (Pyodide) from jsDelivr.",
-      "The worker fetches the solver files from /py/ on this server.",
+      "The browser loads the page from Cloudflare Pages.",
+      "A background worker downloads Python (Pyodide) from the same site, with jsDelivr as fallback.",
+      "The worker fetches the solver files from /py/, copied into the site at deploy time.",
       "The visitor's code runs in the worker, on their device. Nothing is sent back.",
       "The page draws results and the 3D view. Progress is saved in the browser.",
     ],
@@ -23,9 +23,9 @@ export const FLOWS = [
     title: "Writing to the admin ledger",
     steps: [
       "The admin page sends the request with the admin key and an idempotency key.",
-      "The server checks the key, then validates the fields and refuses contact details.",
+      "Cloudflare forwards it to the API on Render, which checks the key, then validates the fields and refuses contact details.",
       "A repeated idempotency key returns the first result; a changed request is refused.",
-      "The entry is chained to the previous one with SHA-256 and saved to SQLite.",
+      "The entry is chained to the previous one with SHA-256 and saved to Cloudflare D1 (or local SQLite when D1 is not configured).",
       "Leads and service states are rebuilt from the ledger when read.",
     ],
   },
@@ -57,10 +57,14 @@ export const FLOWS = [
 ];
 
 export const INTEGRATIONS = [
+  ["Cloudflare Pages", "Website, and forwarding /api to the backend", "Live"],
+  ["Render", "FastAPI backend", "Live, sleeps when idle"],
+  ["Cloudflare D1", "Admin ledger", "Live"],
+  ["NOAA SWPC", "Space weather data, fetched every 6 hours by GitHub Actions", "Live"],
   ["jsDelivr", "3D library, and a fallback for the Python runtime", "Live"],
-  ["SQLite file in private/", "Admin ledger and request log", "Live, local"],
+  ["SQLite on the API server", "Request log", "Temporary, cleared on redeploy"],
   ["Gemini API", "Optional report explanations", "Off unless a key is set"],
-  ["GitHub (public repository)", "Source history", "Pushed by hand"],
+  ["GitHub (public repository)", "Source, tests and deployment", "Live"],
   ["FPX, DuitNow, Billplz", "Payment demonstration", "Simulated, not connected"],
   ["Cloud HPC", "Job queue, workers, storage", "Simulated, does not exist"],
   ["Gmsh and CalculiX", "Finite element analysis", "Planned"],
@@ -72,5 +76,5 @@ export const OPERATIONS = [
   "Review the changes, log your reading in the tracker and sync it.",
   "Commit and push to the public GitHub repository.",
   "Pushing to main runs the tests and deploys. Not set up yet: monitoring and backups.",
-  "Back up private/admin.db yourself; git ignores it.",
+  "Keep a copy of the ledger's latest hash somewhere else.",
 ];
