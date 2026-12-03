@@ -130,6 +130,7 @@ def hourly_wind(records: list[WindRecord]) -> list[dict]:
             "time": hour.strftime(TIME_FORMAT),
             "speed_km_s": round(sum(r.speed_km_s for r in group) / len(group), 1),
             "density_cm3": round(sum(r.density_cm3 for r in group) / len(group), 2),
+            "samples": len(group),
         }
         for hour, group in sorted(buckets.items())
     ]
@@ -149,6 +150,30 @@ def build_web_json(wind: list[WindRecord], kp: list[KpRecord], days: int = 7) ->
     }
 
 
+def merge_payload(old: dict, new: dict, days: int = 7) -> dict:
+    """Join the published data with a new fetch, so history survives without the local CSV logs.
+
+    NOAA's wind feed covers about a day, so the first hour of a fetch is often partial. For an hour
+    present in both, the mean built from more samples wins. For Kp the newer value wins.
+    """
+    wind = {row["time"]: row for row in old.get("wind", [])}
+    for row in new.get("wind", []):
+        if row["time"] not in wind or row.get("samples", 0) >= wind[row["time"]].get("samples", 0):
+            wind[row["time"]] = row
+    kp = {row["time"]: row for row in [*old.get("kp", []), *new.get("kp", [])]}
+    stamps = [t for t in (old.get("updated"), new.get("updated")) if t]
+    if not stamps:
+        return {"updated": None, "wind": [], "kp": []}
+    latest = max(stamps)
+    cutoff = (datetime.strptime(latest, TIME_FORMAT) - timedelta(days=days)).strftime(TIME_FORMAT)
+    return {
+        "updated": latest,
+        "source": "NOAA Space Weather Prediction Center",
+        "wind": [wind[t] for t in sorted(wind) if t >= cutoff],
+        "kp": [kp[t] for t in sorted(kp) if t >= cutoff],
+    }
+
+
 def run(log_dir: Path = LOG_DIR, web_json: Path = WEB_JSON) -> dict:
     wind = parse_wind(fetch_json(WIND_URL))
     kp = parse_kp(fetch_json(KP_URL))
@@ -165,7 +190,8 @@ def run(log_dir: Path = LOG_DIR, web_json: Path = WEB_JSON) -> dict:
         for t, s, d, src in read_log(log_dir / "wind.csv")
     ]
     all_kp = [KpRecord(datetime.strptime(t, TIME_FORMAT), float(k)) for t, k in read_log(log_dir / "kp.csv")]
-    payload = build_web_json(all_wind, all_kp)
+    published = json.loads(web_json.read_text(encoding="utf-8")) if web_json.exists() else {}
+    payload = merge_payload(published, build_web_json(all_wind, all_kp))
     web_json.parent.mkdir(parents=True, exist_ok=True)
     web_json.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     return {"wind_added": added_wind, "kp_added": added_kp, "updated": payload["updated"]}

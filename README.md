@@ -3,6 +3,10 @@
 
 A portfolio project: a website of in-browser space-engineering challenges (beams, rovers, drones, orbits) with a tested Python solver library, a FastAPI backend, and a report explainer. **Live demo: <https://space-stress-test.pages.dev>**
 
+![Home page of Space Stress Test](docs/screenshot-home.png)
+
+![Space weather page with a chart of solar wind speed](docs/screenshot-spaceweather.png)
+
 Built by [Afham](https://github.com/auth-Afham) with AI assistance, to practise Python, testing, cloud deployment and code review. It is also the start of a planned stress-testing service for space hardware designs (no rockets); the roadmap is in [SPEC.md](SPEC.md) and the plan is not built yet.
 
 **Highlights**
@@ -11,9 +15,9 @@ Built by [Afham](https://github.com/auth-Afham) with AI assistance, to practise 
 - **Report explainer:** reads a structural report, rejects one whose margins or pass/fail result contradict each other, and explains why a design failed. It is built from code first, and a language model is opt-in.
 - **CRUD back office:** a FastAPI admin API with create, read and update for news posts, a ledger and sales leads, stored in SQLite. It is key-protected, fails closed, and rate-limits wrong keys.
 - **Delivery:** a vanilla-JS site in English, Malay and Japanese, CI/CD (tests, then deploys), a Cloudflare Pages frontend, a separate Render API, and a health endpoint.
-- **Live space weather (started):** `stormwatch/` pulls NOAA's solar-wind and Kp feeds, parses them defensively, logs them without duplicates and writes `web/data/spaceweather.json`. Parser and log logic have offline tests. The [Space weather page](https://space-stress-test.pages.dev/spaceweather.html) charts it. There is no forecasting yet, and the data is refreshed by hand (`uv run python -m stormwatch.feed`, then commit).
+- **Space weather:** `stormwatch/` pulls NOAA's solar-wind and Kp feeds, parses them defensively and publishes them to the [Space weather page](https://space-stress-test.pages.dev/spaceweather.html). A scheduled GitHub Actions job refreshes it about every 6 hours. It also has a drag-based model of when a coronal mass ejection would reach Earth, run as a seeded ensemble and checked against numerical integration. It is a teaching model, not validated against real events. Details in [stormwatch/README.md](stormwatch/README.md).
 - **Parallel computing practice:** `hpc/` runs an earthquake Monte Carlo and an RK4 asteroid-flyby integrator on public USGS and NASA/JPL data, with tests. Measured on a laptop with `multiprocessing`: 1.56x on 4 workers for the Monte Carlo, and slower in parallel for small-file parsing. Details in [hpc/README.md](hpc/README.md).
-- **Roadmap, not built yet:** a real meshing and finite-element worker (Gmsh and CalculiX behind a job queue), and a space-weather forecast (a CME transit model run as an ensemble). There is no cluster-scale computing in this project.
+- **Roadmap, not built yet:** a real meshing and finite-element worker (Gmsh and CalculiX behind a job queue), and a check of the storm model against real past events. There is no cluster-scale computing in this project.
 
 Licence: all rights reserved, so the code is here to read, not to reuse. See [LICENSE](LICENSE).
 
@@ -34,15 +38,20 @@ A new challenge of an existing kind needs a picture in `web/assets/img/<id>.svg`
 
 Accounts and payments are demonstrations that live in the visitor's browser. Do not treat them as security.
 
+## Design concept
+
+[Voyager ship design board](docs/voyager-ship-design.png): a story-driven concept sketch for where the project could go. It is fiction and planning, not something that is built.
+
+## Licences
+
+The code is all rights reserved (see [LICENSE](LICENSE)). Fonts in `web/assets/fonts/` are under the SIL Open Font License; keep the licence files beside them.
+
 ## Deployment
 
 - **Website:** <https://space-stress-test.pages.dev>, on Cloudflare Pages. It serves everything in `web/`, including the solver files the in-browser Python runner loads from `/py/`. A GitHub Actions workflow copies those files into `web/py/` at deploy time (`tools/stage_browser_files.py`) and redeploys on every push that changes the site or the solvers.
 - **API:** <https://space-stress-test.onrender.com>, on Render's free tier, so the first call after idle can take about a minute. With `PRODUCTION=1` it serves only the API: the website and the interactive API docs are switched off, and `/` returns a pointer to the website.
 - **Link between them:** Cloudflare Pages Functions in `functions/` forward `/api/*` and `/health` to Render.
 - **Locally:** without `PRODUCTION`, `uv run uvicorn api.main:app --reload` serves the website and the API together.
-
-Fonts in
-`web/assets/fonts/` are under the SIL Open Font License; keep the licence files beside them.
 
 ## Run
 

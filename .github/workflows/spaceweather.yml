@@ -1,0 +1,37 @@
+name: Refresh space weather
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: spaceweather
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch NOAA data and merge it into the published file
+        run: python3 -m stormwatch.feed
+      - name: Commit and deploy if the data changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- web/data/spaceweather.json; then
+            echo "No new data."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh space weather data [skip render]" -- web/data/spaceweather.json
+          git pull --rebase
+          git push
+          # Pushes made with the workflow token do not start other workflows, so start the deploy.
+          gh workflow run deploy.yml --ref main

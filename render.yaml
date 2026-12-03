@@ -6,6 +6,10 @@ services:
     buildCommand: pip install fastapi "pydantic>=2" "pyyaml>=6.0.4" uvicorn
     startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    # The scheduled data refresh must not redeploy the API: a redeploy wipes the free tier's disk.
+    buildFilter:
+      ignoredPaths:
+        - web/**
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9

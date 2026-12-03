@@ -8,7 +8,7 @@ const $ = (selector) => document.querySelector(selector);
 const SVG = "http://www.w3.org/2000/svg";
 const HOUR = 3600 * 1000;
 const STORM_KP = 5; // NOAA counts Kp 5 and above as a geomagnetic storm
-const STALE_HOURS = 6;
+const STALE_HOURS = 12; // two missed refreshes
 const HEIGHT = 190;
 const PAD = { left: 44, right: 10, top: 10, bottom: 24 };
 

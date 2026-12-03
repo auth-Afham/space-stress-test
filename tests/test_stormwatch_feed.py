@@ -79,3 +79,26 @@ def test_web_json_keeps_only_the_last_days():
     assert payload["kp"] == [{"time": "2026-12-02T00:00:00", "kp": 5.0}]
     assert payload["updated"] == "2026-12-02T00:00:00"
     assert feed.build_web_json([], [])["updated"] is None
+
+
+def _payload(updated, wind=(), kp=()):
+    return {"updated": updated, "wind": list(wind), "kp": list(kp)}
+
+
+def _hour(time, speed, samples):
+    return {"time": time, "speed_km_s": speed, "density_cm3": 1.0, "samples": samples}
+
+
+def test_merge_keeps_history_and_prefers_the_fuller_hour():
+    old = _payload("2026-12-02T08:00:00", [_hour("2026-12-01T08:00:00", 300.0, 60), _hour("2026-12-02T07:00:00", 310.0, 60)])
+    new = _payload("2026-12-02T14:00:00", [_hour("2026-12-02T07:00:00", 999.0, 3), _hour("2026-12-02T13:00:00", 320.0, 60)])
+    merged = feed.merge_payload(old, new)
+    assert [row["speed_km_s"] for row in merged["wind"]] == [300.0, 310.0, 320.0]
+    assert merged["updated"] == "2026-12-02T14:00:00"
+
+
+def test_merge_drops_old_days_and_survives_an_empty_fetch():
+    old = _payload("2026-12-02T00:00:00", kp=[{"time": "2026-11-20T00:00:00", "kp": 1.0}, {"time": "2026-12-01T00:00:00", "kp": 2.0}])
+    merged = feed.merge_payload(old, _payload(None))
+    assert [row["kp"] for row in merged["kp"]] == [2.0]
+    assert feed.merge_payload({}, _payload(None))["updated"] is None

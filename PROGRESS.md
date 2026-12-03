@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-12-03: deployment, space weather and parallel practice
+**Done**
+- Live: website on Cloudflare Pages, API-only on Render, tests and deploys in GitHub Actions. Repository public.
+- Pyodide self-hosted; a warning for browsers with the JavaScript speed-up off.
+- `hpc/` practice scripts with tests. `stormwatch/` feed, chart page, 6-hourly refresh and a CME drag-model ensemble.
+
+**Not started or blocked**
+- Phase 0 worker, job queue and solver container: on hold, because this machine lacks the storage for Docker.
+- The storm model has not been checked against real events.
+
+**Next:** compare the drag model with a few documented past events.
+
 ## 2026-11-29: report explainer
 **Done**
 - Report format with consistency checks (`reports/schema.py`).
