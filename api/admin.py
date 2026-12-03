@@ -25,10 +25,13 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 
+from api import d1
+
 ROOT = Path(__file__).resolve().parent.parent
 MIN_KEY_LENGTH = 12
 FAILURE_LIMIT, FAILURE_WINDOW_s = 5, 60
 MAX_LOG_ROWS = 2000
+WRITE_ATTEMPTS = 5
 GENESIS = "0" * 64
 SERVICES = {"job-queue": "Job queue", "solver-workers": "Solver workers", "result-storage": "Result storage"}
 SERVICE_STATES = ("operational", "degraded", "down", "maintenance")
@@ -69,6 +72,24 @@ def database() -> Iterator[sqlite3.Connection]:
         connection.close()
 
 
+@contextmanager
+def ledger_database() -> Iterator[sqlite3.Connection | d1.Connection]:
+    """Where the ledger lives: Cloudflare D1 when configured, otherwise the local SQLite file.
+
+    The request log always stays local. It is disposable, and sending every request to D1 would
+    slow the whole API down.
+    """
+    try:
+        if d1.configured():
+            yield d1.Connection()
+        else:
+            with database() as connection:
+                yield connection
+    except d1.Unavailable as error:
+        print(f"ledger unavailable: {error}")
+        raise HTTPException(503, "the ledger database is unavailable") from error
+
+
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -92,8 +113,17 @@ def append(kind: str, request: dict, key: str, build: Callable[[list[dict]], dic
     write transaction, so numbering and checks can't race.
     """
     request_hash = digest([kind, request])
-    with database() as db:
-        db.execute("BEGIN IMMEDIATE")
+    for _ in range(WRITE_ATTEMPTS):
+        try:
+            return write_entry(kind, request_hash, key, build)
+        except sqlite3.IntegrityError:  # another writer took this number or key first (D1 only)
+            continue
+    raise HTTPException(503, "the ledger is busy; try again with the same idempotency key")
+
+
+def write_entry(kind: str, request_hash: str, key: str, build: Callable[[list[dict]], dict]) -> dict:
+    with ledger_database() as db:
+        db.execute("BEGIN IMMEDIATE")  # D1 ignores this and relies on the unique columns instead
         try:
             existing = db.execute("SELECT * FROM ledger WHERE idempotency_key = ?", (key,)).fetchone()
             if existing:
@@ -114,8 +144,8 @@ def append(kind: str, request: dict, key: str, build: Callable[[list[dict]], dic
             }
             row["hash"] = entry_hash(row)
             db.execute(
-                "INSERT INTO ledger VALUES (:seq, :time, :kind, :data, :idempotency_key, :request_hash, :prev_hash, :hash)",
-                row,
+                f"INSERT INTO ledger ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})",
+                tuple(row.values()),
             )
             db.execute("COMMIT")
         except BaseException:
@@ -126,14 +156,14 @@ def append(kind: str, request: dict, key: str, build: Callable[[list[dict]], dic
 
 
 def ledger_entries() -> list[dict]:
-    with database() as db:
+    with ledger_database() as db:
         return [entry_view(r) for r in db.execute("SELECT * FROM ledger ORDER BY seq")]
 
 
 def verify() -> dict:
     """Recompute the whole chain."""
     previous, expected = GENESIS, 1
-    with database() as db:
+    with ledger_database() as db:
         rows = [dict(r) for r in db.execute("SELECT * FROM ledger ORDER BY seq")]
     for row in rows:
         problem = None
@@ -374,6 +404,7 @@ def system() -> dict:
     return {
         "python": platform.python_version(),
         "database_kB": round(path.stat().st_size / 1024, 1) if path.exists() else 0,
+        "ledger_storage": "Cloudflare D1" if os.environ.get("D1_DATABASE_ID") else "local SQLite file",
         "report_api_key_set": bool(os.environ.get("API_KEY")),
         "language_model_key_set": bool(os.environ.get("GEMINI_API_KEY")),
     }

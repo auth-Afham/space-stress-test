@@ -6,6 +6,8 @@
 - Pyodide self-hosted; a warning for browsers with the JavaScript speed-up off.
 - `hpc/` practice scripts with tests. `stormwatch/` feed, chart page, 6-hourly refresh and a CME drag-model ensemble.
 
+- Admin ledger can be stored in Cloudflare D1; database and schema created, awaiting the API token on Render.
+
 **Not started or blocked**
 - Phase 0 worker, job queue and solver container: on hold, because this machine lacks the storage for Docker.
 - Storm model checked on 31 events from 2024: 12.2 h mean error, overconfident range (see stormwatch/README.md).

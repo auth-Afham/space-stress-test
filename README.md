@@ -50,6 +50,7 @@ The code is all rights reserved (see [LICENSE](LICENSE)). Fonts in `web/assets/f
 
 - **Website:** <https://space-stress-test.pages.dev>, on Cloudflare Pages. It serves everything in `web/`, including the solver files the in-browser Python runner loads from `/py/`. A GitHub Actions workflow copies those files into `web/py/` at deploy time (`tools/stage_browser_files.py`) and redeploys on every push that changes the site or the solvers.
 - **API:** <https://space-stress-test.onrender.com>, on Render's free tier, so the first call after idle can take about a minute. With `PRODUCTION=1` it serves only the API: the website and the interactive API docs are switched off, and `/` returns a pointer to the website.
+- **Admin ledger:** stored in Cloudflare D1 (`space-stress-test-ledger`) when `CF_ACCOUNT_ID`, `D1_DATABASE_ID` and `D1_API_TOKEN` are all set on the API, so it survives redeploys. Without them it is a local SQLite file, which Render's free tier wipes. The token needs only the account permission D1 Edit. The schema is in `migrations/` (`wrangler d1 execute space-stress-test-ledger --remote --file=migrations/0001_ledger.sql`). The request log always stays local.
 - **Link between them:** Cloudflare Pages Functions in `functions/` forward `/api/*` and `/health` to Render.
 - **Locally:** without `PRODUCTION`, `uv run uvicorn api.main:app --reload` serves the website and the API together.
 

@@ -124,7 +124,7 @@ const showOverview = guard(async () => {
     `card ${data.ledger.ok ? "pass" : "fail"}`);
   const facts = element("div", "", "card scroll");
   facts.append(element("h2", "Server"), table(["Setting", "Value"], [
-    ["Python", system.python], ["Admin database", `${system.database_kB} kB`],
+    ["Python", system.python], ["Ledger storage", system.ledger_storage], ["Local database", `${system.database_kB} kB`],
     ["Report API key", system.report_api_key_set ? "set" : "not set"],
     ["Language model key", system.language_model_key_set ? "set" : "not set"],
   ]));
