@@ -165,7 +165,8 @@ async function startResults() {
     const values = data.events.map((e) => e[key]);
     return `${Math.min(...values).toFixed(0)} to ${Math.max(...values).toFixed(0)} h`;
   };
-  $("#verdict-text").textContent = `On ${data.events.length} real events from 2024 the model was wrong by ${hours(data.drag_model.mae_h)} on average. Always guessing the average of the other events would have been wrong by ${hours(data.always_the_average.mae_h)}, so the model is only slightly better. Its 80% range held the real arrival in ${data.inside_80_percent_range} of ${data.events.length} cases. Its predictions only ranged from ${spread("predicted_h")}, while real arrivals took ${spread("observed_h")}, so the dots below lie almost flat.`;
+  const test = data.test_2023;
+  $("#verdict-text").textContent = `On ${data.events.length} real events from 2024 the model was wrong by ${hours(data.drag_model.mae_h)} on average, against ${hours(data.always_the_average.mae_h)} for always guessing the average of the other events. On ${test.events} events from 2023 it did worse than guessing: ${hours(test.fixed_wind.mae_h)} against ${hours(test.earlier_average.mae_h)} for the 2024 average. Its 80% range held the real arrival in ${data.inside_80_percent_range} of ${data.events.length} cases. Its predictions only ranged from ${spread("predicted_h")}, while real arrivals took ${spread("observed_h")}, so the dots below lie almost flat.`;
   $("#results").replaceChildren(
     table(["Method", "Average error", "Tendency"], [
       ["This drag model", hours(data.drag_model.mae_h), `${hours(Math.abs(data.drag_model.bias_h))} ${data.drag_model.bias_h > 0 ? "late" : "early"}`],
@@ -173,6 +174,13 @@ async function startResults() {
       ["Constant speed, no drag", hours(data.constant_speed.mae_h), `${hours(Math.abs(data.constant_speed.bias_h))} ${data.constant_speed.bias_h > 0 ? "late" : "early"}`],
     ]),
     scatter(data.events),
+    element("h2", "Does the measured wind help? Tested on 2023"),
+    element("p", `The plan was written down before the 2023 events were fetched: give the model the solar-wind speed measured in the 24 hours before each launch. It did not help. The error rose from ${hours(test.fixed_wind.mae_h)} to ${hours(test.measured_wind.mae_h)}. With ${test.events} events the difference could be chance, but there is no sign of an improvement.`),
+    table(["Average error", `2023, ${test.events} events`, `2024, ${data.check_2024.events} events`], [
+      ["Model with measured wind", hours(test.measured_wind.mae_h), hours(data.check_2024.measured_wind.mae_h)],
+      ["Model with a fixed 400 km/s", hours(test.fixed_wind.mae_h), hours(data.check_2024.fixed_wind.mae_h)],
+      ["Guess the other year's average", hours(test.earlier_average.mae_h), hours(data.check_2024.earlier_average.mae_h)],
+    ]),
   );
 }
 

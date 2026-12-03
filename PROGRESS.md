@@ -10,9 +10,9 @@
 
 **Not started or blocked**
 - Phase 0 worker, job queue and solver container: on hold, because this machine lacks the storage for Docker.
-- Storm model checked on 31 events from 2024: 12.2 h mean error, overconfident range (see stormwatch/README.md).
+- Storm model checked on 32 events from 2024 (one missed event added) and, in a pre-planned test, 23 from 2023: measured wind did not help, and the model does not clearly beat a simple average (see stormwatch/README.md).
 
-**Next:** use the wind speed measured at each launch and the CME direction, and test on a different year.
+**Next:** if the storm model is taken further, test whether CME direction and width add anything, with the plan committed first.
 
 ## 2026-11-29: report explainer
 **Done**
