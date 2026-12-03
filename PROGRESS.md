@@ -8,9 +8,9 @@
 
 **Not started or blocked**
 - Phase 0 worker, job queue and solver container: on hold, because this machine lacks the storage for Docker.
-- The storm model has not been checked against real events.
+- Storm model checked on 31 events from 2024: 12.2 h mean error, overconfident range (see stormwatch/README.md).
 
-**Next:** compare the drag model with a few documented past events.
+**Next:** use the wind speed measured at each launch and the CME direction, and test on a different year.
 
 ## 2026-11-29: report explainer
 **Done**

@@ -32,6 +32,22 @@ Example from 3 December 2026 (CME 1000 km/s, NOAA wind 417 km/s): single run 63.
 
 The model has a closed-form solution and numpy already runs it in bulk, so starting processes and copying results costs more than it saves. Parallel processes would pay off only with much more work per member, such as numerical integration.
 
+## Checked against 2024 events
+
+`uv run python -m stormwatch.validate` compares the model with 31 CME shock arrivals at Earth from NASA CCMC's [DONKI](https://ccmc.gsfc.nasa.gov/tools/DONKI/) database (`data/cme_arrivals_2024.csv`). The selection rule was fixed before any results were seen: every 2024 CME with a most-accurate speed of 800 km/s or more that DONKI links to a shock at Earth, taking the fastest where several share a shock. Nothing is fitted to these events (wind 400 km/s, default drag).
+
+| Method | Bias | Mean absolute error | RMSE |
+|---|---|---|---|
+| Drag model | +2.6 h (late) | 12.2 h | 14.6 h |
+| Always guess the average of the other events | 0.0 h | 13.4 h | 16.6 h |
+| Constant speed, no drag | -25.1 h (early) | 25.1 h | 28.7 h |
+
+- Drag clearly matters: it halves the error of assuming constant speed.
+- The model is only slightly better than guessing the average (12.2 h against 13.4 h), and with 31 events that gap may be chance.
+- The ensemble is overconfident: its 80% range held the real arrival in 15 of 31 events (48%).
+
+Possible reasons, not tested: one fixed wind speed for every event, no use of the CME's direction or width, and shocks that outrun the ejecta the model describes. DONKI's links between a CME and a shock are analysts' judgements.
+
 ## Limits
 
-Not validated against real events. It ignores the CME's direction and shape, changes in the wind along the way, and interactions between ejections. Do not use it for decisions.
+Only checked as above, with large errors. It ignores the CME's direction and shape, changes in the wind along the way, and interactions between ejections. Do not use it for decisions.

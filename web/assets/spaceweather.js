@@ -104,14 +104,16 @@ function chart({ title, points, kind, unit, max, threshold, format }) {
       cursor.setAttribute("x2", x(point.t));
       readout.textContent = describe(point);
     };
-    svg.addEventListener("pointermove", (event) => {
+    const point = (event) => {
       const at = event.clientX - svg.getBoundingClientRect().left;
       let best = 0;
-      points.forEach((point, index) => {
-        if (Math.abs(x(point.t) - at) < Math.abs(x(points[best].t) - at)) best = index;
+      points.forEach((reading, index) => {
+        if (Math.abs(x(reading.t) - at) < Math.abs(x(points[best].t) - at)) best = index;
       });
       move(best);
-    });
+    };
+    svg.addEventListener("pointermove", point);
+    svg.addEventListener("pointerdown", point); // a tap on a touch screen presses without moving
     svg.addEventListener("keydown", (event) => {
       const next = { ArrowLeft: selected - 1, ArrowRight: selected + 1, Home: 0, End: points.length - 1 }[event.key];
       if (next === undefined) return;

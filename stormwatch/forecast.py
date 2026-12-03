@@ -8,8 +8,8 @@ ejection is pushed or braked toward the solar-wind speed w,
 
     dv/dt = -gamma (v - w) |v - w|
 
-which has a closed-form solution. This is a first-order teaching model with assumed spreads. It has
-not been checked against real events and must not be used for decisions.
+which has a closed-form solution. This is a first-order teaching model with assumed spreads. Checked
+against real events in validate.py, with large errors; do not use it for decisions.
 """
 
 from __future__ import annotations
@@ -64,22 +64,23 @@ def transit_time(v0, wind, gamma, distance=DISTANCE_KM):
 
 def _members(job):
     """One chunk of the ensemble: (arrival hours, arrival speeds)."""
-    seed, count, v0, wind, gamma = job
+    seed, count, v0, wind, gamma, distance = job
     rng = np.random.default_rng(seed)
     speeds = np.maximum(rng.normal(v0, SPEED_SIGMA * v0, count), 100.0)
     winds = np.maximum(rng.normal(wind, WIND_SIGMA_KM_S, count), 200.0)
     gammas = gamma * np.exp(rng.normal(0.0, GAMMA_LOG_SIGMA, count))
-    seconds = transit_time(speeds, winds, gammas)
+    seconds = transit_time(speeds, winds, gammas, distance)
     return seconds / 3600, speed_at(seconds, speeds, winds, gammas)
 
 
-def ensemble(v0, wind=DEFAULT_WIND_KM_S, gamma=GAMMA_PER_KM, members=10_000, workers=1, seed=42, chunks=16):
+def ensemble(v0, wind=DEFAULT_WIND_KM_S, gamma=GAMMA_PER_KM, members=10_000, workers=1, seed=42, chunks=16,
+             distance=DISTANCE_KM):
     """Perturbed forecasts. The result depends on the seed, not on how many workers ran it."""
     if members < 1:
         raise ValueError("members must be at least 1")
     sizes = [members // chunks + (1 if i < members % chunks else 0) for i in range(chunks)]
     seeds = np.random.SeedSequence(seed).spawn(chunks)
-    jobs = [(s, n, v0, wind, gamma) for s, n in zip(seeds, sizes) if n]
+    jobs = [(s, n, v0, wind, gamma, distance) for s, n in zip(seeds, sizes) if n]
     if workers > 1:
         with Pool(workers) as pool:
             parts = pool.map(_members, jobs)
