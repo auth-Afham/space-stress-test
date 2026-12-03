@@ -879,3 +879,33 @@ main:focus { outline: none; }
 #results .plot svg { margin-inline: auto; }
 .actions.centred { justify-content: center; }
 .brand img { width: 1.75rem; height: 1.75rem; flex: none; }
+
+/* Mission cover quote simulation */
+#quote .form { padding: 1rem; }
+#quote h2:focus { outline: none; }
+#quote label.check { flex-direction: row; align-items: flex-start; gap: 0.6rem; min-height: 2rem; }
+.quote-progress { display: flex; align-items: center; gap: 0.75rem; }
+.quote-progress progress { flex: 1; height: 0.6rem; accent-color: var(--ignite); }
+.review { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.review li { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+.plan-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.6rem; }
+.plan-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; text-align: left; height: auto; padding: 0.75rem; }
+.plan-pick span { font: 700 1.3rem var(--font-display); }
+.plan-pick[aria-pressed="true"] { border-color: var(--ignite); box-shadow: inset 0 -0.25rem 0 var(--ignite); }
+@media (max-width: 480px) { .review li { grid-template-columns: minmax(0, 1fr) auto; } .review li strong { grid-column: 1 / -1; } }
+@media print {
+  site-header, site-footer, .mascot, canvas, #quote .actions, #quote .review button, .quote-progress { display: none !important; }
+  body, html { background: #fff; color: #000; }
+}
+
+/* Printing the quote: always black on white, whatever theme is on screen. */
+@media print {
+  :root, :root[data-theme], :root:not([data-theme]) {
+    --bg: #fff !important; --card: #fff !important; --soft: #fff !important; --text: #000 !important;
+    --muted: #333 !important; --border: #999 !important; --link: #000 !important; color-scheme: light;
+  }
+  #quote, main { color: #000; }
+  #quote .form, main .notice, .plan-pick, .plan-pick:hover { background: #fff !important; color: #000 !important; border-color: #999 !important; }
+  .plan-pick span, .plan-pick strong, .plan-pick small, #quote td, #quote p, #quote h3 { color: #000 !important; }
+  .plan-pick:not([aria-pressed="true"]) { display: none !important; }
+}

@@ -26,6 +26,7 @@ const NAV = [
     items: [
       page("Products", "box", "/products.html"),
       page("Pricing", "tag", "/pricing.html"),
+      page("Quote simulation", "file", "/quote.html"),
       page("Roadmap", "map", "/roadmap.html"),
     ],
   },
