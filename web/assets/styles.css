@@ -873,3 +873,7 @@ main:focus { outline: none; }
 @media (max-width: 340px), (max-height: 500px) and (max-width: 760px) {
   .app .challenge-bar #previous, .app .challenge-bar #next { display: none; }
 }
+
+/* Storm forecast scatter plot */
+.plot .ring { fill: none; stroke: var(--text); stroke-width: 2; }
+#results .plot svg { margin-inline: auto; }

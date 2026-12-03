@@ -4,6 +4,7 @@ export const MALAY = {
   "nav.learn": "Belajar",
   "nav.matrix": "Matriks",
   "nav.resources": "Sumber",
+  "nav.stormforecast": "Ramalan ribut",
   "nav.skip": "Langkau ke kandungan",
   "nav.spaceweather": "Cuaca angkasa",
   "nav.product": "Produk",

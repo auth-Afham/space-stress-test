@@ -18,7 +18,7 @@ const NAV = [
   {
     label: "Learn",
     icon: "book",
-    items: [page("Matrix", "grid", "/matrix.html"), page("Resources", "book", "/resources.html"), page("Space weather", "pulse", "/spaceweather.html")],
+    items: [page("Matrix", "grid", "/matrix.html"), page("Resources", "book", "/resources.html"), page("Space weather", "pulse", "/spaceweather.html"), page("Storm forecast", "satellite", "/stormforecast.html")],
   },
   {
     label: "Product",

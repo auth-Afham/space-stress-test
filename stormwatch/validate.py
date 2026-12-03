@@ -13,6 +13,8 @@ Nothing is fitted to these events: wind speed and drag are the model's fixed def
 from __future__ import annotations
 
 import csv
+import json
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +24,7 @@ from stormwatch import forecast as f
 
 EVENTS = Path(__file__).parent / "data" / "cme_arrivals_2024.csv"
 START_KM = 21.5 * f.SOLAR_RADIUS_KM
+WEB_JSON = Path(__file__).resolve().parent.parent / "web" / "data" / "storm_validation.json"
 
 
 @dataclass(frozen=True)
@@ -70,7 +73,31 @@ def validate(events: list[Event], members: int = 20_000, seed: int = 42) -> dict
     }
 
 
+def web_payload(path: Path = EVENTS) -> dict:
+    """The results and per-event predictions the website shows."""
+    events = load(path)
+    result = validate(events)
+    predicted = f.transit_time(
+        np.array([e.speed_km_s for e in events]), f.DEFAULT_WIND_KM_S, f.GAMMA_PER_KM, f.AU_KM - START_KM
+    ) / 3600
+    rounded = {
+        name: {key: round(value, 1) for key, value in result[name].items()}
+        for name in ("drag_model", "always_the_average", "constant_speed")
+    }
+    return {
+        **rounded,
+        "inside_80_percent_range": result["inside_80_percent_range"],
+        "events": [
+            {"date": e.cme_id[:10], "speed_km_s": round(e.speed_km_s), "observed_h": e.observed_h, "predicted_h": round(float(p), 2)}
+            for e, p in zip(events, predicted)
+        ],
+    }
+
+
 def main() -> None:
+    if "--write" in sys.argv:
+        WEB_JSON.write_text(json.dumps(web_payload(), separators=(",", ":")), encoding="utf-8")
+        print(f"wrote {WEB_JSON.name}")
     result = validate(load())
     print(f"{result['events']} events, 2024")
     for name in ("drag_model", "always_the_average", "constant_speed"):

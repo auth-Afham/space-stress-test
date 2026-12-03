@@ -4,6 +4,7 @@ export const JAPANESE = {
   "nav.learn": "学習",
   "nav.matrix": "マトリクス",
   "nav.resources": "資料",
+  "nav.stormforecast": "嵐の予報",
   "nav.skip": "本文へ移動",
   "nav.spaceweather": "宇宙天気",
   "nav.product": "製品",

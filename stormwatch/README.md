@@ -32,6 +32,10 @@ Example from 3 December 2026 (CME 1000 km/s, NOAA wind 417 km/s): single run 63.
 
 The model has a closed-form solution and numpy already runs it in bulk, so starting processes and copying results costs more than it saves. Parallel processes would pay off only with much more work per member, such as numerical integration.
 
+## Web page
+
+The [Storm forecast page](https://space-stress-test.pages.dev/stormforecast.html) runs the same model in the browser (`web/assets/storm-model.js`; a test compares it with the Python) and shows the results below. After changing the model or the events, run `uv run python -m stormwatch.validate --write`.
+
 ## Checked against 2024 events
 
 `uv run python -m stormwatch.validate` compares the model with 31 CME shock arrivals at Earth from NASA CCMC's [DONKI](https://ccmc.gsfc.nasa.gov/tools/DONKI/) database (`data/cme_arrivals_2024.csv`). The selection rule was fixed before any results were seen: every 2024 CME with a most-accurate speed of 800 km/s or more that DONKI links to a shock at Earth, taking the fastest where several share a shock. Nothing is fitted to these events (wind 400 km/s, default drag).

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storm forecast | Space Stress Test</title>
+  <meta name="description" content="A teaching model of when a coronal mass ejection would reach Earth, with how it performed on 2024 events.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/layout.js"></script>
+  <script type="module" src="/assets/stormforecast.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main class="broad">
+    <h1><i data-icon="satellite"></i>Storm forecast</h1>
+    <p>When the Sun throws out a cloud of plasma (a coronal mass ejection), how long until it reaches Earth? This teaching model slows or speeds the cloud toward the speed of the surrounding solar wind.</p>
+    <p class="notice"><i data-icon="warning"></i><span>This is not a warning service. The errors are large, as the test below shows. For real alerts use <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA's Space Weather Prediction Center</a>.</span></p>
+
+    <h2>Try it</h2>
+    <form id="inputs" class="form card">
+      <label>CME speed at 20 solar radii, km/s (200 to 3500)
+        <input type="number" name="speed" min="200" max="3500" step="any" value="1000" required></label>
+      <label>Solar wind speed, km/s (250 to 900)
+        <input type="number" name="wind" min="250" max="900" step="any" value="400" required></label>
+      <p id="wind-note" class="muted">A typical value. It updates if a NOAA reading is available.</p>
+      <label>Drag, in units of 0.0000001 per km (0.1 to 2)
+        <input type="number" name="gamma" min="0.1" max="2" step="any" value="0.5" required></label>
+      <label>Time the CME passed 20 solar radii (UTC)
+        <input type="datetime-local" name="launched"></label>
+    </form>
+    <div id="result" class="stack" aria-live="polite"></div>
+
+    <h2>How good is it?</h2>
+    <p id="verdict-text">Loading…</p>
+    <div id="results" class="stack"></div>
+    <p class="muted">Events: every 2024 CME of 800 km/s or more that NASA CCMC's <a href="https://ccmc.gsfc.nasa.gov/tools/DONKI/" target="_blank" rel="noopener">DONKI</a> database links to a shock at Earth. The rule was fixed before the results were seen, and nothing was tuned to these events. The test uses a 400 km/s wind for every event and starts at 21.5 solar radii. Not affiliated with NASA or NOAA.</p>
+  </main>
+  <site-footer></site-footer>
+</body>
+</html>
